@@ -27,7 +27,9 @@ import { WaybillFlightWatch } from './WaybillFlightWatch';
 import { VendorCallModal } from './VendorCallModal';
 import { VendorTextingWidget } from './VendorTextingWidget';
 import { DockAndInventoryTracking } from './DockAndInventoryTracking';
-import { parseRequisitionWithGemini, chatWithDocket, defaultLocations } from '../services/geminiService';
+import { ProcurementGovernanceChain } from './ProcurementGovernanceChain';
+import { DockQualityInspection } from './DockQualityInspection';
+import { parseRequisitionWithGemini, chatWithDocket, defaultLocations, validateRequisitionDeterministically } from '../services/geminiService';
 
 interface ChatbotInterfaceProps {
   onBackToStory?: () => void;
@@ -61,6 +63,10 @@ export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStor
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [step2Scanned, setStep2Scanned] = useState(false);
   const [selectedTopIdx, setSelectedTopIdx] = useState(0);
+  const [showGovernanceDrawer, setShowGovernanceDrawer] = useState(false);
+  const [governanceApproved, setGovernanceApproved] = useState(false);
+  const [dockSubTab, setDockSubTab] = useState<'scan' | 'qa'>('scan');
+  const [qaAccepted, setQaAccepted] = useState(false);
 
   const scrollToBottom = () => {
     setTimeout(() => {
@@ -119,6 +125,14 @@ export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStor
   const baseUnitRate = invoice.moq > 0 && invoice.sourcingAmount > 0
     ? invoice.sourcingAmount / invoice.moq
     : (activeLoc ? activeLoc.unitCost : 14.20);
+
+  const deterministicValidation = validateRequisitionDeterministically({
+    partName: invoice.partName || 'Pending Part',
+    specs: invoice.specs || '',
+    moq: invoice.moq,
+    unitBase: baseUnitRate,
+    htsCode: invoice.htsCode
+  });
 
   // Top 3 Qualified Options Matrix
   const top3Options = [
@@ -1127,31 +1141,72 @@ export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStor
                         alignItems: 'center'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <CheckCircle2 size={16} color="#24AB5C" />
                         <span style={{ fontSize: '12px', fontWeight: 600, color: '#07122B' }}>
                           Primary Supplier Locked: <strong style={{ color: '#24AB5C' }}>{invoice.selectedSupplier}</strong> (${(invoice.sourcingAmount / invoice.moq).toFixed(2)}/unit)
                         </span>
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontFamily: "'Roboto Mono', monospace",
+                            padding: '2px 7px',
+                            borderRadius: 4,
+                            fontWeight: 700,
+                            background: deterministicValidation.valid ? 'rgba(36, 171, 92, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                            color: deterministicValidation.valid ? '#24AB5C' : '#EF4444'
+                          }}
+                          title={deterministicValidation.valid ? 'HTS, Currency, MOQ & Tolerance deterministically verified' : deterministicValidation.errors.join(' | ')}
+                        >
+                          {deterministicValidation.valid ? '✓ DETERMINISTIC SPEC VALID' : '⚠ VALIDATION FLAG'}
+                        </span>
                       </div>
-                      <button
-                        onClick={() => setActiveStep('shipping')}
-                        style={{
-                          padding: '7px 14px',
-                          background: '#24AB5C',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          borderRadius: 6,
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6
-                        }}
-                      >
-                        Proceed to Flight Cargo (Step 03) <ArrowRight size={13} />
-                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <button
+                          onClick={() => setShowGovernanceDrawer((v) => !v)}
+                          style={{
+                            padding: '7px 12px',
+                            background: showGovernanceDrawer ? '#07122B' : '#FFFFFF',
+                            color: showGovernanceDrawer ? '#FFFFFF' : '#07122B',
+                            border: '1px solid rgba(7, 18, 43, 0.16)',
+                            borderRadius: 6,
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {governanceApproved ? '✓ 4-Tier SHA-256 Approved' : '4-Tier SHA-256 Governance'}
+                        </button>
+                        <button
+                          onClick={() => setActiveStep('shipping')}
+                          style={{
+                            padding: '7px 14px',
+                            background: '#24AB5C',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            borderRadius: 6,
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6
+                          }}
+                        >
+                          Proceed to Flight Cargo (Step 03) <ArrowRight size={13} />
+                        </button>
+                      </div>
                     </div>
+                  )}
+
+                  {invoice.sourcingApproved && showGovernanceDrawer && (
+                    <ProcurementGovernanceChain
+                      partName={invoice.partName}
+                      totalAmount={invoice.sourcingAmount + invoice.customsAmount + invoice.shippingAmount + invoice.complianceAmount + invoice.deliveryAmount}
+                      poNumber={invoice.poNumber}
+                      onAllApproved={() => setGovernanceApproved(true)}
+                      isAllApproved={governanceApproved}
+                    />
                   )}
                 </div>
               )}
@@ -1233,33 +1288,80 @@ export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStor
                       minWidth: 0
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
                       <span style={{ fontFamily: "'Roboto Mono', monospace", fontSize: '11px', fontWeight: 700, color: '#309EFE' }}>
-                        [STEP 04: RECEIVING DOCK & 3-WAY MATCH]
+                        [STEP 04: RECEIVING DOCK &amp; 3-WAY MATCH]
                       </span>
-                      <span
-                        style={{
-                          fontSize: '10px',
-                          fontFamily: "'Roboto Mono', monospace",
-                          padding: '2px 7px',
-                          borderRadius: 4,
-                          fontWeight: 600,
-                          background: invoice.isPaid ? 'rgba(36, 171, 92, 0.1)' : 'rgba(48, 158, 254, 0.1)',
-                          color: invoice.isPaid ? '#24AB5C' : '#309EFE'
-                        }}
-                      >
-                        {invoice.isPaid ? 'ORDER CLOSED [PAID] ✓' : 'READY TO RECONCILE'}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ display: 'flex', background: '#FAFBFD', border: '1px solid rgba(7, 18, 43, 0.1)', borderRadius: 6, padding: 2 }}>
+                          <button
+                            onClick={() => setDockSubTab('scan')}
+                            style={{
+                              padding: '3px 9px',
+                              border: 'none',
+                              borderRadius: 4,
+                              fontFamily: "'Roboto Mono', monospace",
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              background: dockSubTab === 'scan' ? '#07122B' : 'transparent',
+                              color: dockSubTab === 'scan' ? '#FFFFFF' : '#64748B'
+                            }}
+                          >
+                            Dock Scan &amp; Match
+                          </button>
+                          <button
+                            onClick={() => setDockSubTab('qa')}
+                            style={{
+                              padding: '3px 9px',
+                              border: 'none',
+                              borderRadius: 4,
+                              fontFamily: "'Roboto Mono', monospace",
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              background: dockSubTab === 'qa' ? '#309EFE' : 'transparent',
+                              color: dockSubTab === 'qa' ? '#FFFFFF' : '#64748B'
+                            }}
+                          >
+                            AS9102 CMM &amp; NCR QA
+                          </button>
+                        </div>
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontFamily: "'Roboto Mono', monospace",
+                            padding: '2px 7px',
+                            borderRadius: 4,
+                            fontWeight: 600,
+                            background: invoice.isPaid ? 'rgba(36, 171, 92, 0.1)' : 'rgba(48, 158, 254, 0.1)',
+                            color: invoice.isPaid ? '#24AB5C' : '#309EFE'
+                          }}
+                        >
+                          {invoice.isPaid ? 'ORDER CLOSED [PAID] ✓' : 'READY TO RECONCILE'}
+                        </span>
+                      </div>
                     </div>
 
-                    <DockAndInventoryTracking
-                      partName={invoice.partName}
-                      binLocation={invoice.binLocation}
-                      qty={invoice.moq}
-                      poNumber={invoice.poNumber}
-                      onSettleOrder={handleSettleStep6}
-                      isSettled={invoice.isPaid}
-                    />
+                    {dockSubTab === 'scan' ? (
+                      <DockAndInventoryTracking
+                        partName={invoice.partName}
+                        binLocation={invoice.binLocation}
+                        qty={invoice.moq}
+                        poNumber={invoice.poNumber}
+                        onSettleOrder={handleSettleStep6}
+                        isSettled={invoice.isPaid}
+                      />
+                    ) : (
+                      <DockQualityInspection
+                        partName={invoice.partName}
+                        qty={invoice.moq}
+                        poNumber={invoice.poNumber}
+                        binLocation={invoice.binLocation}
+                        onDispositionAccept={() => setQaAccepted(true)}
+                        isAccepted={qaAccepted}
+                      />
+                    )}
                   </div>
 
                   {invoice.isPaid && (

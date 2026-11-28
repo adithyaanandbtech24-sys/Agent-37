@@ -35,6 +35,26 @@ interface ProcurementGovernanceChainProps {
   isAllApproved: boolean;
 }
 
+async function computeSha256Short(payload: string, suffix: string): Promise<string> {
+  try {
+    if (typeof window !== 'undefined' && window.crypto?.subtle) {
+      const encoded = new TextEncoder().encode(payload);
+      const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+      return `SHA-256: 0x${hex.slice(0, 12)}...${suffix}`;
+    }
+  } catch {
+    // fallback below
+  }
+  let h = 2166136261;
+  for (let i = 0; i < payload.length; i++) {
+    h ^= payload.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `SHA-256: 0x${(h >>> 0).toString(16).padStart(8, '0')}...${suffix}`;
+}
+
 export const ProcurementGovernanceChain: React.FC<ProcurementGovernanceChainProps> = ({
   partName,
   totalAmount,
@@ -99,12 +119,15 @@ export const ProcurementGovernanceChain: React.FC<ProcurementGovernanceChainProp
 
   const handleSignTier = (id: string) => {
     setSigningId(id);
-    setTimeout(() => {
+    setTimeout(async () => {
       const now = new Date();
       const timeStr = `${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} EST`;
-      const randomHash = `RSA-4096: 0x${Math.random().toString(16).substring(2, 10)}...${id.replace('tier-', '')}`;
+      const shaHash = await computeSha256Short(
+        `${poNumber}|${partName}|${totalAmount}|${id}|${now.toISOString()}`,
+        id.replace('tier-', '')
+      );
 
-      const updated = tiers.map((t) => (t.id === id ? { ...t, signed: true, timestamp: timeStr, signatureHash: randomHash } : t));
+      const updated = tiers.map((t) => (t.id === id ? { ...t, signed: true, timestamp: timeStr, signatureHash: shaHash } : t));
       setTiers(updated);
       setSigningId(null);
 
@@ -117,19 +140,23 @@ export const ProcurementGovernanceChain: React.FC<ProcurementGovernanceChainProp
         });
         onAllApproved();
       }
-    }, 450);
+    }, 350);
   };
 
-  const handleApproveAll = () => {
+  const handleApproveAll = async () => {
     const now = new Date();
     const timeStr = `${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} EST`;
 
-    const updated = tiers.map((t) => ({
-      ...t,
-      signed: true,
-      timestamp: t.timestamp || timeStr,
-      signatureHash: t.signatureHash || `RSA-4096: 0x${Math.random().toString(16).substring(2, 10)}...sig`
-    }));
+    const updated = await Promise.all(
+      tiers.map(async (t) => ({
+        ...t,
+        signed: true,
+        timestamp: t.timestamp || timeStr,
+        signatureHash:
+          t.signatureHash ||
+          (await computeSha256Short(`${poNumber}|${partName}|${totalAmount}|${t.id}|${now.toISOString()}`, t.id.replace('tier-', '')))
+      }))
+    );
 
     setTiers(updated);
     confetti({

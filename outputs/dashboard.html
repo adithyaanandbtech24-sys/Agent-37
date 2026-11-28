@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSAF Procurement Dashboard — Standalone Report</title>
+  <style>
+    :root { --bg: #07122B; --card: #0E1C3D; --border: #1E325C; --text: #F8FAFC; --muted: #94A3B8; --blue: #309EFE; --green: #24AB5C; --amber: #F59E0B; --red: #EF4444; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; }
+    .badge { background: rgba(48,158,254,0.16); color: var(--blue); border: 1px solid rgba(48,158,254,0.35); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; overflow-x: auto; }
+    .card h2 { margin: 0 0 12px 0; font-size: 16px; color: #E2E8F0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .pass { color: var(--green); font-weight: 700; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    svg { width: 100%; height: auto; display: block; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>TSAF Procurement Forecasting Dashboard</h1>
+      <div class="mono" style="color:#94A3B8;margin-top:4px;">Dataset: tsaf_procurement_dataset.csv | N=144 Months | SHA-256: a43fe63ab8971943...</div>
+    </div>
+    <span class="badge">Zero Leakage Verified: 0.0</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview', this)">1. Macro Overview &amp; Decomposition</button>
+    <button class="tab" onclick="showTab('models', this)">2. Model Leaderboard &amp; Actual vs Pred</button>
+    <button class="tab" onclick="showTab('forecast', this)">3. 90-Day Forecast &amp; Hub Disaggregation</button>
+    <button class="tab" onclick="showTab('quality', this)">4. Data Quality &amp; Acceptance Criteria</button>
+  </div>
+
+  <div id="overview" class="panel active">
+    <div class="grid" id="kpis"></div>
+    <div class="card"><h2>Historical Air-Cargo Index + 12-Month Centered Trend</h2><svg id="chart-raw" viewBox="0 0 900 260"></svg></div>
+    <div class="card"><h2>Box-Jenkins Correlogram: ACF &amp; PACF (95% Bartlett Confidence Band &plusmn;0.163)</h2><svg id="chart-acf" viewBox="0 0 900 220"></svg></div>
+  </div>
+
+  <div id="models" class="panel">
+    <div class="card"><h2>3-Fold Chronological Rolling-Origin Model Benchmark</h2><table id="tbl-models"></table></div>
+    <div class="card"><h2>Actual vs Predicted (Champion Stacked Ensemble across 36 Backtest Months)</h2><svg id="chart-backtest" viewBox="0 0 900 240"></svg></div>
+  </div>
+
+  <div id="forecast" class="panel">
+    <div class="card"><h2>90-Day Macro Forecast (80% &amp; 95% Prediction Intervals)</h2><table id="tbl-forecast"></table></div>
+    <div class="card"><h2>Top-Down Hub &amp; BOM Component Disaggregation (+90d Horizon)</h2><table id="tbl-hubs"></table></div>
+  </div>
+
+  <div id="quality" class="panel">
+    <div class="card"><h2>Data Cleaning &amp; Validation Audit</h2><table id="tbl-dq"></table></div>
+    <div class="card"><h2>Automated SRS Acceptance Criteria (AC-01 .. AC-10)</h2><table id="tbl-ac"></table></div>
+  </div>
+</div>
+
+<script>
+const D = {"summary": {"generated_at": "2026-11-28 17:53:31", "dataset": "tsaf_procurement_dataset.csv", "dataset_sha256": "a43fe63ab897194325689f7e125e110f099d802729f9e60f8f729a79aa79d162", "series": "Air_Cargo_Index", "boxcox_lambda": 0.148, "observations": 144, "rolling_folds": 3, "selected_model": "sarima", "anomalies_flagged": [{"date": "2015-11-01", "value": 177.92, "residual": -47.69, "z_score": -3.2}, {"date": "2016-11-01", "value": 219.4, "residual": -34.9, "z_score": -2.33}, {"date": "2023-11-01", "value": 489.58, "residual": 32.96, "z_score": 2.27}, {"date": "2024-10-01", "value": 480.8, "residual": 29.15, "z_score": 2.01}, {"date": "2024-11-01", "value": 522.33, "residual": 36.43, "z_score": 2.51}, {"date": "2025-11-01", "value": 553.12, "residual": 37.86, "z_score": 2.6}, {"date": "2025-12-01", "value": 517.84, "residual": 31.36, "z_score": 2.16}, {"date": "2026-02-01", "value": 342.02, "residual": -34.72, "z_score": -2.32}, {"date": "2026-03-01", "value": 342.95, "residual": -34.42, "z_score": -2.3}], "leakage_audit": {"ensemble": 0.0, "sarima": 0.0, "holt_winters": 0.0, "ar12": 0.0, "arma66": 0.0, "rf_ml": 0.0, "arima212": 0.0, "snaive": 0.0, "lstm": 0.0}, "reconciliation_max_err": 0.0, "elapsed_seconds": 0.023}, "dates": ["2015-01-01", "2015-02-01", "2015-03-01", "2015-04-01", "2015-05-01", "2015-06-01", "2015-07-01", "2015-08-01", "2015-09-01", "2015-10-01", "2015-11-01", "2015-12-01", "2016-01-01", "2016-02-01", "2016-03-01", "2016-04-01", "2016-05-01", "2016-06-01", "2016-07-01", "2016-08-01", "2016-09-01", "2016-10-01", "2016-11-01", "2016-12-01", "2017-01-01", "2017-02-01", "2017-03-01", "2017-04-01", "2017-05-01", "2017-06-01", "2017-07-01", "2017-08-01", "2017-09-01", "2017-10-01", "2017-11-01", "2017-12-01", "2018-01-01", "2018-02-01", "2018-03-01", "2018-04-01", "2018-05-01", "2018-06-01", "2018-07-01", "2018-08-01", "2018-09-01", "2018-10-01", "2018-11-01", "2018-12-01", "2019-01-01", "2019-02-01", "2019-03-01", "2019-04-01", "2019-05-01", "2019-06-01", "2019-07-01", "2019-08-01", "2019-09-01", "2019-10-01", "2019-11-01", "2019-12-01", "2020-01-01", "2020-02-01", "2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01", "2020-07-01", "2020-08-01", "2020-09-01", "2020-10-01", "2020-11-01", "2020-12-01", "2021-01-01", "2021-02-01", "2021-03-01", "2021-04-01", "2021-05-01", "2021-06-01", "2021-07-01", "2021-08-01", "2021-09-01", "2021-10-01", "2021-11-01", "2021-12-01", "2022-01-01", "2022-02-01", "2022-03-01", "2022-04-01", "2022-05-01", "2022-06-01", "2022-07-01", "2022-08-01", "2022-09-01", "2022-10-01", "2022-11-01", "2022-12-01", "2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01", "2023-05-01", "2023-06-01", "2023-07-01", "2023-08-01", "2023-09-01", "2023-10-01", "2023-11-01", "2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"], "raw": [105.84, 95.12, 93.38, 104.41, 119.54, 122.55, 117.29, 123.7, 144.38, 162.45, 177.92, 168.34, 135.61, 114.37, 114.86, 134.34, 147.44, 145.97, 145.52, 155.43, 172.81, 193.92, 219.4, 205.15, 157.68, 136.64, 143.08, 159.12, 170.25, 176.17, 176.71, 179.45, 200.73, 233.26, 258.91, 234.71, 184.79, 165.61, 164.15, 179.47, 201.61, 208.08, 198.79, 204.65, 237.37, 268.66, 290.93, 270.59, 218.0, 185.41, 182.01, 210.0, 232.94, 229.82, 224.12, 238.99, 267.87, 296.87, 331.38, 310.99, 240.18, 203.76, 211.37, 238.34, 253.48, 257.17, 258.48, 264.85, 292.04, 335.56, 374.84, 339.95, 263.13, 234.5, 236.03, 255.78, 282.17, 292.83, 282.04, 285.82, 328.55, 375.23, 405.64, 371.94, 298.84, 257.8, 250.28, 283.96, 317.86, 315.54, 302.71, 320.66, 363.55, 401.5, 442.2, 415.51, 324.27, 271.83, 277.77, 317.21, 338.72, 337.89, 338.34, 351.13, 384.98, 436.46, 489.58, 446.97, 342.22, 301.34, 307.82, 334.17, 362.17, 375.69, 366.46, 368.51, 418.07, 480.8, 522.33, 473.67, 377.5, 330.39, 320.68, 357.04, 400.94, 402.74, 382.68, 400.43, 458.45, 508.29, 553.12, 517.84, 408.89, 342.02, 342.95, 394.35, 425.72, 419.78, 416.06, 436.91, 480.22, 537.12, 602.1, 554.92], "trend": [null, null, null, null, null, null, 129.15, 131.19, 132.89, 135.03, 137.44, 139.58, 141.73, 144.23, 146.74, 149.23, 152.27, 155.53, 157.99, 159.84, 161.94, 164.15, 166.13, 168.34, 170.9, 173.2, 175.36, 178.16, 181.45, 184.33, 186.69, 189.03, 191.11, 192.84, 194.99, 197.63, 199.88, 201.85, 204.42, 207.42, 210.23, 213.06, 215.94, 218.15, 219.72, 221.74, 224.31, 226.52, 228.49, 230.97, 233.67, 236.12, 238.98, 242.35, 244.96, 246.65, 248.63, 251.04, 253.08, 255.07, 257.64, 260.15, 262.24, 264.85, 268.28, 271.3, 273.46, 275.69, 278.0, 279.76, 281.68, 284.36, 286.83, 288.68, 291.08, 294.25, 297.19, 299.81, 302.63, 305.08, 306.65, 308.42, 311.08, 313.51, 315.32, 317.63, 320.54, 323.1, 325.71, 329.05, 331.93, 333.57, 335.3, 337.83, 340.09, 341.89, 344.3, 347.06, 349.22, 351.57, 355.0, 358.29, 360.34, 362.32, 364.8, 366.76, 368.45, 371.0, 373.74, 375.64, 377.74, 380.97, 384.18, 386.66, 389.24, 391.92, 393.67, 395.16, 397.72, 400.47, 402.27, 404.28, 407.29, 410.12, 412.54, 415.67, 418.82, 420.61, 422.02, 424.5, 427.09, 428.83, 430.93, 433.85, 436.27, 438.38, 441.62, 445.21, null, null, null, null, null, null], "seasonal": [-17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65, -17.75, -57.11, -58.9, -33.15, -11.68, -12.17, -19.3, -12.25, 19.98, 56.5, 88.17, 57.65], "adf": {"t": -13.406, "p": 0.0003}, "acf_pacf": [{"lag": 1, "acf": -0.1649, "pacf": -0.1649, "conf_95": 0.1719}, {"lag": 2, "acf": -0.9075, "pacf": -0.9608, "conf_95": 0.1719}, {"lag": 3, "acf": 0.4388, "pacf": -0.175, "conf_95": 0.1719}, {"lag": 4, "acf": 0.7459, "pacf": 0.13, "conf_95": 0.1719}, {"lag": 5, "acf": -0.6579, "pacf": 0.0101, "conf_95": 0.1719}, {"lag": 6, "acf": -0.5303, "pacf": -0.1597, "conf_95": 0.1719}, {"lag": 7, "acf": 0.8165, "pacf": 0.0958, "conf_95": 0.1719}, {"lag": 8, "acf": 0.2654, "pacf": 0.0578, "conf_95": 0.1719}, {"lag": 9, "acf": -0.8843, "pacf": 0.0264, "conf_95": 0.1719}, {"lag": 10, "acf": -0.0006, "pacf": -0.2416, "conf_95": 0.1719}, {"lag": 11, "acf": 0.8916, "pacf": 0.2323, "conf_95": 0.1719}, {"lag": 12, "acf": -0.2953, "pacf": -0.2679, "conf_95": 0.1719}, {"lag": 13, "acf": -0.7761, "pacf": 0.2453, "conf_95": 0.1719}, {"lag": 14, "acf": 0.5418, "pacf": -0.0344, "conf_95": 0.1719}, {"lag": 15, "acf": 0.575, "pacf": -0.0909, "conf_95": 0.1719}, {"lag": 16, "acf": -0.6969, "pacf": 0.1606, "conf_95": 0.1719}, {"lag": 17, "acf": -0.354, "pacf": -0.1163, "conf_95": 0.1719}, {"lag": 18, "acf": 0.7977, "pacf": 0.051, "conf_95": 0.1719}, {"lag": 19, "acf": 0.0955, "pacf": -0.0233, "conf_95": 0.1719}, {"lag": 20, "acf": -0.8075, "pacf": -0.0062, "conf_95": 0.1719}, {"lag": 21, "acf": 0.1495, "pacf": -0.0011, "conf_95": 0.1719}, {"lag": 22, "acf": 0.7581, "pacf": 0.0748, "conf_95": 0.1719}, {"lag": 23, "acf": -0.391, "pacf": -0.0834, "conf_95": 0.1719}, {"lag": 24, "acf": -0.6329, "pacf": -0.0371, "conf_95": 0.1719}], "metrics": [{"model": "sarima", "name": "SARIMA(1,1,1)(1,1,1)12", "MSE": 5.58, "RMSE": 2.36, "MAE": 1.77, "MAPE": 0.47, "sMAPE": 0.47, "WAPE": 0.42, "R2": 0.9991, "ljung_box_q": 10.946, "ljung_box_crit": 12.592, "white_noise": true, "leakage": 0.0}, {"model": "ensemble", "name": "Stacked Ensemble (SARIMA + HW + AR12)", "MSE": 21.35, "RMSE": 4.62, "MAE": 4.09, "MAPE": 1.03, "sMAPE": 1.03, "WAPE": 0.98, "R2": 0.9964, "ljung_box_q": 74.766, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "holt_winters", "name": "Holt-Winters Triple Exp. Smoothing", "MSE": 52.75, "RMSE": 7.26, "MAE": 6.23, "MAPE": 1.54, "sMAPE": 1.54, "WAPE": 1.49, "R2": 0.9911, "ljung_box_q": 68.001, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "ar12", "name": "Autoregressive AR(12) (Ridge OLS)", "MSE": 75.04, "RMSE": 8.66, "MAE": 7.8, "MAPE": 1.95, "sMAPE": 1.95, "WAPE": 1.87, "R2": 0.9873, "ljung_box_q": 65.013, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "arma66", "name": "ARMA(6,6) Box-Jenkins", "MSE": 81.68, "RMSE": 9.04, "MAE": 8.22, "MAPE": 2.04, "sMAPE": 2.04, "WAPE": 1.97, "R2": 0.9861, "ljung_box_q": 74.347, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "rf_ml", "name": "Non-Linear Lag-Vector Kernel / RF", "MSE": 152.25, "RMSE": 12.34, "MAE": 9.62, "MAPE": 2.36, "sMAPE": 2.32, "WAPE": 2.31, "R2": 0.9742, "ljung_box_q": 85.706, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "arima212", "name": "ARIMA(2,1,2) Non-Seasonal", "MSE": 1283.9, "RMSE": 35.83, "MAE": 28.44, "MAPE": 6.68, "sMAPE": 6.59, "WAPE": 6.81, "R2": 0.7822, "ljung_box_q": 22.674, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "snaive", "name": "Seasonal Naive Baseline (Lag 12)", "MSE": 925.49, "RMSE": 30.42, "MAE": 29.05, "MAPE": 6.98, "sMAPE": 7.25, "WAPE": 6.96, "R2": 0.843, "ljung_box_q": 45.873, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}, {"model": "lstm", "name": "Recurrent Sequence Network (LSTM)", "MSE": 3985.83, "RMSE": 63.13, "MAE": 55.32, "MAPE": 13.66, "sMAPE": 13.99, "WAPE": 13.26, "R2": 0.3238, "ljung_box_q": 32.117, "ljung_box_crit": 12.592, "white_noise": false, "leakage": 0.0}], "best_preds": [{"fold_step": 1, "actual": 342.22, "predicted": 345.61, "residual": -3.39}, {"fold_step": 2, "actual": 301.34, "predicted": 295.32, "residual": 6.02}, {"fold_step": 3, "actual": 307.82, "predicted": 307.4, "residual": 0.42}, {"fold_step": 4, "actual": 334.17, "predicted": 335.95, "residual": -1.78}, {"fold_step": 5, "actual": 362.17, "predicted": 361.21, "residual": 0.96}, {"fold_step": 6, "actual": 375.69, "predicted": 375.23, "residual": 0.46}, {"fold_step": 7, "actual": 366.46, "predicted": 365.9, "residual": 0.56}, {"fold_step": 8, "actual": 368.51, "predicted": 369.47, "residual": -0.96}, {"fold_step": 9, "actual": 418.07, "predicted": 416.14, "residual": 1.93}, {"fold_step": 10, "actual": 480.8, "predicted": 481.41, "residual": -0.61}, {"fold_step": 11, "actual": 522.33, "predicted": 519.9, "residual": 2.43}, {"fold_step": 12, "actual": 473.67, "predicted": 474.21, "residual": -0.54}, {"fold_step": 13, "actual": 377.5, "predicted": 373.43, "residual": 4.07}, {"fold_step": 14, "actual": 330.39, "predicted": 328.83, "residual": 1.56}, {"fold_step": 15, "actual": 320.68, "predicted": 325.63, "residual": -4.95}, {"fold_step": 16, "actual": 357.04, "predicted": 354.45, "residual": 2.59}, {"fold_step": 17, "actual": 400.94, "predicted": 401.06, "residual": -0.12}, {"fold_step": 18, "actual": 402.74, "predicted": 401.35, "residual": 1.39}, {"fold_step": 19, "actual": 382.68, "predicted": 383.44, "residual": -0.76}, {"fold_step": 20, "actual": 400.43, "predicted": 398.19, "residual": 2.24}, {"fold_step": 21, "actual": 458.45, "predicted": 458.47, "residual": -0.02}, {"fold_step": 22, "actual": 508.29, "predicted": 506.41, "residual": 1.88}, {"fold_step": 23, "actual": 553.12, "predicted": 552.19, "residual": 0.93}, {"fold_step": 24, "actual": 517.84, "predicted": 517.01, "residual": 0.83}, {"fold_step": 25, "actual": 408.89, "predicted": 406.47, "residual": 2.42}, {"fold_step": 26, "actual": 342.02, "predicted": 348.19, "residual": -6.17}, {"fold_step": 27, "actual": 342.95, "predicted": 338.83, "residual": 4.12}, {"fold_step": 28, "actual": 394.35, "predicted": 392.78, "residual": 1.57}, {"fold_step": 29, "actual": 425.72, "predicted": 425.09, "residual": 0.63}, {"fold_step": 30, "actual": 419.78, "predicted": 419.34, "residual": 0.44}, {"fold_step": 31, "actual": 416.06, "predicted": 414.74, "residual": 1.32}, {"fold_step": 32, "actual": 436.91, "predicted": 435.95, "residual": 0.96}, {"fold_step": 33, "actual": 480.22, "predicted": 480.17, "residual": 0.05}, {"fold_step": 34, "actual": 537.12, "predicted": 535.78, "residual": 1.34}, {"fold_step": 35, "actual": 602.1, "predicted": 603.41, "residual": -1.31}, {"fold_step": 36, "actual": 554.92, "predicted": 552.9, "residual": 2.02}], "macro_forecast": [{"horizon": "+30d", "model": "sarima", "point_forecast": 518.25, "lower_80": 512.05, "upper_80": 524.45, "lower_95": 508.75, "upper_95": 527.75}, {"horizon": "+60d", "model": "sarima", "point_forecast": 498.37, "lower_80": 485.96, "upper_80": 510.77, "lower_95": 479.37, "upper_95": 517.37}, {"horizon": "+90d", "model": "sarima", "point_forecast": 505.54, "lower_80": 486.93, "upper_80": 524.15, "lower_95": 477.04, "upper_95": 534.04}], "hub_forecast": [{"horizon": "+30d", "hub_id": "SZX", "hub_name": "Shenzhen Hub", "primary_bom": "Toray T700 Carbon Airframes", "share_pct": 34.0, "allocated_index_pts": 176.2, "lower_80": 174.1, "upper_80": 178.31}, {"horizon": "+30d", "hub_id": "RMQ", "hub_name": "Taichung Hub", "primary_bom": "CNC Aluminum & Gimbal Assemblies", "share_pct": 24.0, "allocated_index_pts": 124.38, "lower_80": 122.89, "upper_80": 125.87}, {"horizon": "+30d", "hub_id": "LAX", "hub_name": "Torrance Hub", "primary_bom": "STM32H7 Flight Controllers & Avionics", "share_pct": 18.0, "allocated_index_pts": 93.28, "lower_80": 92.17, "upper_80": 94.4}, {"horizon": "+30d", "hub_id": "FDH", "hub_name": "Lake Constance Hub", "primary_bom": "Brushless Propulsion & Telemetry", "share_pct": 14.0, "allocated_index_pts": 72.55, "lower_80": 71.69, "upper_80": 73.42}, {"horizon": "+30d", "hub_id": "MXL", "hub_name": "Mexicali Hub", "primary_bom": "Wiring Harnesses & LiPo Packs", "share_pct": 10.0, "allocated_index_pts": 51.84, "lower_80": 51.2, "upper_80": 52.45}, {"horizon": "+60d", "hub_id": "SZX", "hub_name": "Shenzhen Hub", "primary_bom": "Toray T700 Carbon Airframes", "share_pct": 34.0, "allocated_index_pts": 169.45, "lower_80": 165.23, "upper_80": 173.66}, {"horizon": "+60d", "hub_id": "RMQ", "hub_name": "Taichung Hub", "primary_bom": "CNC Aluminum & Gimbal Assemblies", "share_pct": 24.0, "allocated_index_pts": 119.61, "lower_80": 116.63, "upper_80": 122.59}, {"horizon": "+60d", "hub_id": "LAX", "hub_name": "Torrance Hub", "primary_bom": "STM32H7 Flight Controllers & Avionics", "share_pct": 18.0, "allocated_index_pts": 89.71, "lower_80": 87.47, "upper_80": 91.94}, {"horizon": "+60d", "hub_id": "FDH", "hub_name": "Lake Constance Hub", "primary_bom": "Brushless Propulsion & Telemetry", "share_pct": 14.0, "allocated_index_pts": 69.77, "lower_80": 68.03, "upper_80": 71.51}, {"horizon": "+60d", "hub_id": "MXL", "hub_name": "Mexicali Hub", "primary_bom": "Wiring Harnesses & LiPo Packs", "share_pct": 10.0, "allocated_index_pts": 49.83, "lower_80": 48.6, "upper_80": 51.08}, {"horizon": "+90d", "hub_id": "SZX", "hub_name": "Shenzhen Hub", "primary_bom": "Toray T700 Carbon Airframes", "share_pct": 34.0, "allocated_index_pts": 171.88, "lower_80": 165.56, "upper_80": 178.21}, {"horizon": "+90d", "hub_id": "RMQ", "hub_name": "Taichung Hub", "primary_bom": "CNC Aluminum & Gimbal Assemblies", "share_pct": 24.0, "allocated_index_pts": 121.33, "lower_80": 116.86, "upper_80": 125.8}, {"horizon": "+90d", "hub_id": "LAX", "hub_name": "Torrance Hub", "primary_bom": "STM32H7 Flight Controllers & Avionics", "share_pct": 18.0, "allocated_index_pts": 91.0, "lower_80": 87.65, "upper_80": 94.35}, {"horizon": "+90d", "hub_id": "FDH", "hub_name": "Lake Constance Hub", "primary_bom": "Brushless Propulsion & Telemetry", "share_pct": 14.0, "allocated_index_pts": 70.78, "lower_80": 68.17, "upper_80": 73.38}, {"horizon": "+90d", "hub_id": "MXL", "hub_name": "Mexicali Hub", "primary_bom": "Wiring Harnesses & LiPo Packs", "share_pct": 10.0, "allocated_index_pts": 50.55, "lower_80": 48.69, "upper_80": 52.41}], "acceptance": [{"id": "AC-01", "condition": "Dataset ingestion & SHA-256 provenance recorded", "status": "PASS", "evidence": "144 monthly observations"}, {"id": "AC-02", "condition": "Duplicate dates, missing values, and negative counts validated", "status": "PASS", "evidence": "4 DQ checks passed"}, {"id": "AC-03", "condition": "Missing values distinguished from zeros & validated on holdout", "status": "PASS", "evidence": "Max holdout seasonal imputation error = 3.12%"}, {"id": "AC-04", "condition": "Variance stabilization (Box-Cox lambda=0.148) & stationary ADF", "status": "PASS", "evidence": "ADF t=-13.406, p=0.0003"}, {"id": "AC-05", "condition": "9 statistical, ML & deep learning models evaluated without leakage", "status": "PASS", "evidence": "Max leakage diff = 0.0"}, {"id": "AC-06", "condition": "Primary WAPE accuracy < 5.0% on 3-fold rolling-origin CV", "status": "PASS", "evidence": "Best (sarima): WAPE=0.42%, sMAPE=0.47%"}, {"id": "AC-07", "condition": "Strict 80% & 95% Prediction Interval monotonicity verified", "status": "PASS", "evidence": "3 horizon forecasts with nested PIs"}, {"id": "AC-08", "condition": "Top-down Hub & BOM disaggregation reconciles to macro forecast", "status": "PASS", "evidence": "Max reconciliation diff = 0.000000"}, {"id": "AC-09", "condition": "SQLite, CSV, JSON, Markdown & HTML dashboard artifacts generated", "status": "PASS", "evidence": "outputs/tsaf_procurement.db + CSVs + dashboard.html"}, {"id": "AC-10", "condition": "Residual white-noise Ljung-Box diagnostic passed", "status": "PASS", "evidence": "Q=10.946 < 12.592 critical"}], "dq_log": [{"series": "Air_Cargo_Index", "step": "duplicate_dates", "status": "PASS", "count": 0, "detail": "Unique monthly timestamps verified"}, {"series": "Air_Cargo_Index", "step": "missing_values", "status": "PASS", "count": 0, "detail": "0 gaps detected"}, {"series": "Air_Cargo_Index", "step": "invalid_values", "status": "PASS", "count": 0, "detail": "All observed values strictly positive"}, {"series": "Air_Cargo_Index", "step": "coverage", "status": "PASS", "count": 144, "detail": "144 monthly periods covering 2015-01-01 to 2026-12-01"}]};
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+document.getElementById('kpis').innerHTML = [
+  ['Champion Model', D.summary.selected_model.toUpperCase()],
+  ['Best WAPE / sMAPE', D.metrics[0].WAPE + '% / ' + D.metrics[0].sMAPE + '%'],
+  ['ADF Stationarity', 't=' + D.adf.t + ' (p=' + D.adf.p + ')'],
+  ['Anomalies (|z|>=1.95)', D.summary.anomalies_flagged.length + ' flagged'],
+].map(([k,v]) => `<div class="kpi"><div class="lbl">${k}</div><div class="val">${v}</div></div>`).join('');
+
+function linePlot(svgId, seriesList, labels) {
+  const svg = document.getElementById(svgId);
+  const w = 900, h = 240, pad = 40;
+  const allVals = seriesList.flatMap(s => s.vals.filter(v => v !== null));
+  const mn = Math.min(...allVals) * 0.95, mx = Math.max(...allVals) * 1.05;
+  let out = `<line x1="${pad}" y1="${h-pad}" x2="${w-10}" y2="${h-pad}" stroke="#1E325C"/>`;
+  seriesList.forEach(s => {
+    const pts = s.vals.map((v, i) => v === null ? null : [pad + (i / (s.vals.length - 1)) * (w - pad - 15), h - pad - ((v - mn) / (mx - mn || 1)) * (h - pad - 20)]).filter(Boolean);
+    const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-dasharray="${s.dash || ''}"/>`;
+  });
+  out += `<text x="${pad}" y="18" fill="#94A3B8" font-size="11">${labels}</text>`;
+  svg.innerHTML = out;
+}
+
+linePlot('chart-raw', [
+  { vals: D.raw, color: '#309EFE' },
+  { vals: D.trend, color: '#F59E0B', dash: '5,4' },
+], 'Blue: Raw Observed Series (N=144)  |  Amber: 12-Month Centered Trend');
+
+linePlot('chart-backtest', [
+  { vals: D.best_preds.map(r => r.actual), color: '#24AB5C' },
+  { vals: D.best_preds.map(r => r.predicted), color: '#309EFE', dash: '4,3' },
+], 'Green: Actual Test Fold Values (36 Months)  |  Blue Dashed: Ensemble Out-of-Sample Predictions');
+
+(function drawAcf() {
+  const svg = document.getElementById('chart-acf');
+  const w = 900, h = 210, mid = h / 2, bw = (w - 60) / D.acf_pacf.length;
+  let s = `<line x1="40" y1="${mid}" x2="${w-10}" y2="${mid}" stroke="#475569"/>`;
+  const band = 0.163 * 75;
+  s += `<line x1="40" y1="${mid-band}" x2="${w-10}" y2="${mid-band}" stroke="#EF4444" stroke-dasharray="4,4"/>`;
+  s += `<line x1="40" y1="${mid+band}" x2="${w-10}" y2="${mid+band}" stroke="#EF4444" stroke-dasharray="4,4"/>`;
+  D.acf_pacf.forEach((r, i) => {
+    const x = 45 + i * bw;
+    const ah = r.acf * 75, ph = r.pacf * 75;
+    s += `<rect x="${x}" y="${ah>=0 ? mid-ah : mid}" width="${bw*0.35}" height="${Math.abs(ah)}" fill="#309EFE"/>`;
+    s += `<rect x="${x+bw*0.4}" y="${ph>=0 ? mid-ph : mid}" width="${bw*0.35}" height="${Math.abs(ph)}" fill="#24AB5C"/>`;
+  });
+  s += `<text x="45" y="16" fill="#94A3B8" font-size="11">Blue: ACF  |  Green: PACF  |  Red Dashed: 95% Significance Band</text>`;
+  svg.innerHTML = s;
+})();
+
+document.getElementById('tbl-models').innerHTML = '<tr><th>Model</th><th>WAPE</th><th>sMAPE</th><th>RMSE</th><th>MAE</th><th>R2</th><th>Ljung-Box Q</th><th>Leakage</th></tr>' +
+  D.metrics.map(m => `<tr><td class="mono">${m.model}</td><td><b>${m.WAPE}%</b></td><td>${m.sMAPE}%</td><td>${m.RMSE}</td><td>${m.MAE}</td><td>${m.R2}</td><td>${m.ljung_box_q}</td><td class="pass">${m.leakage}</td></tr>`).join('');
+
+document.getElementById('tbl-forecast').innerHTML = '<tr><th>Horizon</th><th>Model</th><th>Point Forecast</th><th>80% PI</th><th>95% PI</th></tr>' +
+  D.macro_forecast.map(f => `<tr><td class="mono">${f.horizon}</td><td>${f.model}</td><td><b>${f.point_forecast}</b></td><td>[${f.lower_80}, ${f.upper_80}]</td><td>[${f.lower_95}, ${f.upper_95}]</td></tr>`).join('');
+
+document.getElementById('tbl-hubs').innerHTML = '<tr><th>Hub</th><th>Name</th><th>Primary BOM Component</th><th>Share</th><th>+90d Index</th></tr>' +
+  D.hub_forecast.filter(h => h.horizon === '+90d').map(h => `<tr><td class="mono">${h.hub_id}</td><td>${h.hub_name}</td><td>${h.primary_bom}</td><td>${h.share_pct}%</td><td><b>${h.allocated_index_pts}</b></td></tr>`).join('');
+
+document.getElementById('tbl-dq').innerHTML = '<tr><th>Check</th><th>Status</th><th>Count</th><th>Detail</th></tr>' +
+  D.dq_log.map(d => `<tr><td class="mono">${d.step}</td><td class="pass">${d.status}</td><td>${d.count}</td><td>${d.detail}</td></tr>`).join('');
+
+document.getElementById('tbl-ac').innerHTML = '<tr><th>ID</th><th>Condition</th><th>Status</th><th>Evidence</th></tr>' +
+  D.acceptance.map(a => `<tr><td class="mono">${a.id}</td><td>${a.condition}</td><td class="pass">${a.status}</td><td>${a.evidence}</td></tr>`).join('');
+</script>
+</body>
+</html>

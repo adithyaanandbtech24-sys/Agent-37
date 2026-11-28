@@ -20,11 +20,14 @@ import { ChatbotInterface } from './components/ChatbotInterface';
 import { DEFAULT_REQUEST, generateQuotesForPart, INITIAL_INVENTORY } from './data/catalog';
 import { PartRequest, SupplierQuote } from './types';
 import { CorporateCompanyHub } from './components/CorporateCompanyHub';
+import { TsafForecastPanel } from './components/TsafForecastPanel';
+import { TsafWorkbench } from './components/TsafWorkbench';
 
 export const App: React.FC = () => {
-  const [viewMode, setViewMode] = useState<'story' | 'chat' | 'ops'>('chat');
+  const [viewMode, setViewMode] = useState<'tsaf' | 'story' | 'chat' | 'ops'>('tsaf');
   const [currentStage, setCurrentStage] = useState(1);
   const [isCompanyHubOpen, setIsCompanyHubOpen] = useState(false);
+  const [isTsafOpen, setIsTsafOpen] = useState(false);
   const [partRequest, setPartRequest] = useState<PartRequest>(DEFAULT_REQUEST);
   const [quotes, setQuotes] = useState<SupplierQuote[]>(generateQuotesForPart(DEFAULT_REQUEST));
   const [primaryQuote, setPrimaryQuote] = useState<SupplierQuote>(quotes[0]);
@@ -112,9 +115,18 @@ export const App: React.FC = () => {
         onToggleViewMode={setViewMode}
         isDarkTheme={viewMode === 'story' && currentStage === 0}
         onOpenCompanyHub={() => setIsCompanyHubOpen(true)}
+        onOpenTsaf={() => setIsTsafOpen(true)}
       />
 
 
+
+      {/* VIEW MODE 0 (PRIMARY): TSAF PROCUREMENT TIME SERIES WORKBENCH */}
+      {viewMode === 'tsaf' && (
+        <TsafWorkbench
+          onLaunchProcurementTerminal={() => setViewMode('chat')}
+          onOpenOpsConsole={() => setViewMode('ops')}
+        />
+      )}
 
       {/* VIEW MODE 1: STORY SHOWCASE */}
       {viewMode === 'story' && (
@@ -230,6 +242,61 @@ export const App: React.FC = () => {
         totalSpend={primaryQuote.landedCost}
         onOpenGovernance={() => setViewMode('chat')}
       />
+
+      {/* TSAF Air-Cargo Time Series Forecasting Modal */}
+      {isTsafOpen && (
+        <div
+          onClick={() => setIsTsafOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(7, 18, 43, 0.55)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1200,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 860,
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              background: '#FFFFFF',
+              borderRadius: 16,
+              boxShadow: '0 24px 60px rgba(7, 18, 43, 0.25)',
+              padding: 16
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <span style={{ fontFamily: "'Funnel Display', sans-serif", fontSize: '16px', fontWeight: 700, color: '#07122B' }}>
+                Time Series Air Forecasting (TSAF) · Box-Jenkins Engine
+              </span>
+              <button
+                onClick={() => setIsTsafOpen(false)}
+                style={{
+                  border: '1px solid rgba(7, 18, 43, 0.14)',
+                  background: '#FAFBFD',
+                  color: '#07122B',
+                  borderRadius: 6,
+                  padding: '4px 10px',
+                  fontFamily: "'Roboto Mono', monospace",
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                Close
+              </button>
+            </div>
+            <TsafForecastPanel corridor="SZX → SFO" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

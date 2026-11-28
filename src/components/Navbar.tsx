@@ -1,13 +1,14 @@
 import React from 'react';
-import { ArrowRight, Layers, Terminal, Building2 } from 'lucide-react';
+import { ArrowRight, Layers, Terminal, Building2, TrendingUp } from 'lucide-react';
 
 interface NavbarProps {
   currentStage: number;
   onSelectStage: (stage: number) => void;
-  viewMode: 'story' | 'chat' | 'ops';
-  onToggleViewMode: (mode: 'story' | 'chat' | 'ops') => void;
+  viewMode: 'tsaf' | 'story' | 'chat' | 'ops';
+  onToggleViewMode: (mode: 'tsaf' | 'story' | 'chat' | 'ops') => void;
   isDarkTheme?: boolean;
   onOpenCompanyHub?: () => void;
+  onOpenTsaf?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -16,7 +17,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   viewMode,
   onToggleViewMode,
   isDarkTheme = true,
-  onOpenCompanyHub
+  onOpenCompanyHub,
+  onOpenTsaf
 }) => {
   const stages = [
     { id: 1, label: 'Requested' },
@@ -126,7 +128,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#24AB5C', boxShadow: '0 0 8px #24AB5C' }} />
           <span style={{ fontFamily: "'Roboto Mono', monospace", fontSize: '11px', color: '#309EFE', fontWeight: 600, letterSpacing: '0.06em' }}>
-            AUTONOMOUS PROCUREMENT WORKSTATION · CHAT & LIVE INVOICE
+            {viewMode === 'tsaf'
+              ? 'TSAF [CS3216] · PROCUREMENT TIME SERIES ANALYSIS & FORECASTING'
+              : 'AUTONOMOUS PROCUREMENT WORKSTATION · CHAT & LIVE INVOICE'}
           </span>
         </div>
       )}
@@ -145,26 +149,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
         >
           <button
-            onClick={() => onToggleViewMode('story')}
+            onClick={() => onToggleViewMode('tsaf')}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 5,
-              background: viewMode === 'story' ? (isDarkTheme ? 'rgba(255,255,255,0.15)' : '#FFFFFF') : 'transparent',
-              color: viewMode === 'story' ? (isDarkTheme ? '#FFFFFF' : '#07122B') : isDarkTheme ? 'rgba(255,255,255,0.5)' : 'rgba(7,18,43,0.5)',
+              background: viewMode === 'tsaf' ? '#309EFE' : 'transparent',
+              color: viewMode === 'tsaf' ? '#07122B' : isDarkTheme ? 'rgba(255,255,255,0.5)' : 'rgba(7,18,43,0.5)',
               border: 'none',
               borderRadius: 6,
               padding: '5px 11px',
               fontFamily: "'Roboto Mono', monospace",
               fontSize: '11px',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}
-            title="Interactive Story Showcase"
+            title="TSAF Procurement Time Series Analysis & Forecasting Workbench"
           >
-            <Layers size={13} />
-            Story
+            <TrendingUp size={13} />
+            TSAF Workbench
           </button>
 
           <button
@@ -211,6 +215,54 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Ops
           </button>
+
+          <button
+            onClick={() => onToggleViewMode('story')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              background: viewMode === 'story' ? (isDarkTheme ? 'rgba(255,255,255,0.15)' : '#FFFFFF') : 'transparent',
+              color: viewMode === 'story' ? (isDarkTheme ? '#FFFFFF' : '#07122B') : isDarkTheme ? 'rgba(255,255,255,0.5)' : 'rgba(7,18,43,0.5)',
+              border: 'none',
+              borderRadius: 6,
+              padding: '5px 11px',
+              fontFamily: "'Roboto Mono', monospace",
+              fontSize: '11px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease'
+            }}
+            title="Interactive Story Showcase"
+          >
+            <Layers size={13} />
+            Story
+          </button>
+
+          {onOpenTsaf && viewMode !== 'tsaf' && (
+            <button
+              onClick={onOpenTsaf}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+                background: 'transparent',
+                color: isDarkTheme ? 'rgba(255,255,255,0.75)' : 'rgba(7,18,43,0.75)',
+                border: isDarkTheme ? '1px solid rgba(255,255,255,0.15)' : '1px solid rgba(7,18,43,0.15)',
+                borderRadius: 6,
+                padding: '4px 10px',
+                fontFamily: "'Roboto Mono', monospace",
+                fontSize: '11px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
+              }}
+              title="TSAF Box-Jenkins 60–90 Day Air-Cargo Forecast"
+            >
+              <TrendingUp size={12} color="#309EFE" />
+              TSAF
+            </button>
+          )}
 
           {onOpenCompanyHub && (
             <button

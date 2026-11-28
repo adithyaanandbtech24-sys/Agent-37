@@ -1,0 +1,4 @@
+horizon,model,point_forecast,lower_80,upper_80,lower_95,upper_95
++30d,sarima,518.25,512.05,524.45,508.75,527.75
++60d,sarima,498.37,485.96,510.77,479.37,517.37
++90d,sarima,505.54,486.93,524.15,477.04,534.04

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Plane, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Plane, CheckCircle2, ChevronRight, TrendingUp } from 'lucide-react';
+import { TsafForecastPanel } from './TsafForecastPanel';
 
 interface WaybillFlightWatchProps {
   origin?: string;
@@ -25,6 +26,7 @@ export const WaybillFlightWatch: React.FC<WaybillFlightWatchProps> = ({
   // Plane progress along quadratic curve: 0 = ORG (origin), 1 = DST (destination)
   const [t, setT] = useState(0.52);
   const [selectedCarrierIdx, setSelectedCarrierIdx] = useState(0);
+  const [showTsaf, setShowTsaf] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -115,6 +117,27 @@ export const WaybillFlightWatch: React.FC<WaybillFlightWatchProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            onClick={() => setShowTsaf((v) => !v)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: '10px',
+              fontFamily: "'Roboto Mono', monospace",
+              padding: '3px 8px',
+              borderRadius: 4,
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: showTsaf ? '#07122B' : 'rgba(48, 158, 254, 0.08)',
+              color: showTsaf ? '#FFFFFF' : '#07122B',
+              border: '1px solid rgba(7, 18, 43, 0.14)'
+            }}
+            title="Toggle TSAF Box-Jenkins 60–90 Day Air-Cargo Forecast"
+          >
+            <TrendingUp size={11} color={showTsaf ? '#309EFE' : '#309EFE'} />
+            TSAF 60–90d
+          </button>
           <span
             style={{
               fontSize: '10px',
@@ -348,6 +371,11 @@ export const WaybillFlightWatch: React.FC<WaybillFlightWatchProps> = ({
             }}
           >
             ✓ Shipping Approved: {activeCarrier.name} (${activeCarrier.cost.toLocaleString()}) added to invoice line 3
+          </div>
+        )}
+        {showTsaf && (
+          <div style={{ marginTop: 12 }}>
+            <TsafForecastPanel corridor={`${origin.split(' ')[0]} → ${destination.split(' ')[0]}`} compact />
           </div>
         )}
       </div>

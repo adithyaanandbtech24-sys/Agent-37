@@ -18,6 +18,7 @@ const CANDIDATE_MODELS = [
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
 async function callGeminiApi(payload: any, timeoutMs = 8000): Promise<any> {
+  if (!API_KEY) return null;
   for (const model of CANDIDATE_MODELS) {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
@@ -603,6 +604,7 @@ You are in a live direct business chat with Docket (an autonomous purchasing age
 Keep your response professional, precise, concise (1 to 2 sentences), and reference relevant certifications (AS9100D, RoHS 3, REACH), packaging (tape & reel, nitrogen sealed), or DHL priority cargo flights when applicable.`;
 
   try {
+    if (!API_KEY) throw new Error('No Gemini API key configured');
     const messagesText = history.map((m) => `${m.sender.toUpperCase()}: ${m.text}`).join('\n');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
@@ -656,6 +658,7 @@ Line 2 is ${vendorName} verifying the warehouse stock, quoting the exact unit ra
 Return JSON: {"agentLine": "...", "vendorLine": "..."}`;
 
   try {
+    if (!API_KEY) throw new Error('No Gemini API key configured');
     const res = await fetch(GEMINI_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -683,5 +686,74 @@ Return JSON: {"agentLine": "...", "vendorLine": "..."}`;
   return {
     agentLine: `Calling to verify immediate inventory for ${qty.toLocaleString()} pcs of ${partName}. Can you honor $${unitPrice.toFixed(2)}/unit with guaranteed Nov 18 delivery?`,
     vendorLine: `Confirmed! We have ${Math.round(qty * 1.25).toLocaleString()} pcs in reel bin 4. Unit rate locked at $${unitPrice.toFixed(2)}. Packaging conforms to AS9100D and CoC is sealed for DHL Priority Air.`
+  };
+}
+
+export interface DeterministicValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  checkedFields: {
+    htsCodeValid: boolean;
+    currencyValid: boolean;
+    toleranceValid: boolean;
+    moqValid: boolean;
+  };
+}
+
+/**
+ * Deterministic validation gate (FR2 / TC-04):
+ * Validates HTS tariff codes, currency/unit values, MOQ bounds, and engineering tolerances
+ * independently of LLM output so invalid values cannot progress as verified requisition data.
+ */
+export function validateRequisitionDeterministically(req: {
+  partName: string;
+  specs: string;
+  moq: number;
+  unitBase: number;
+  htsCode: string;
+}): DeterministicValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  const htsRegex = /^\d{4}\.\d{2}\.\d{4}$/;
+  const htsCodeValid = htsRegex.test((req.htsCode || '').trim());
+  if (!htsCodeValid) {
+    errors.push(`Invalid HTS tariff code "${req.htsCode}". Expected XXXX.XX.XXXX format.`);
+  }
+
+  const currencyValid = Number.isFinite(req.unitBase) && req.unitBase > 0 && req.unitBase < 1_000_000;
+  if (!currencyValid) {
+    errors.push(`Invalid unit currency amount ($${req.unitBase}). Must be a positive finite USD value.`);
+  }
+
+  const moqValid = Number.isInteger(req.moq) && req.moq >= 1 && req.moq <= 10_000_000;
+  if (!moqValid) {
+    errors.push(`Invalid MOQ (${req.moq}). Must be a positive integer.`);
+  }
+
+  // Check engineering tolerance if specified in specs (e.g. ±0.05mm, +/-0.05 mm)
+  const tolMatch = req.specs.match(/(?:±|\+\/-)\s*(-?\d+(?:\.\d+)?)\s*(mm|um|µm|mil|in)?/i);
+  let toleranceValid = true;
+  if (tolMatch) {
+    const tolVal = parseFloat(tolMatch[1]);
+    if (!Number.isFinite(tolVal) || tolVal <= 0 || tolVal > 50) {
+      toleranceValid = false;
+      errors.push(`Invalid engineering tolerance "${tolMatch[0]}". Tolerance must be positive and within physical bounds.`);
+    }
+  } else {
+    warnings.push('No explicit dimensional tolerance detected; defaulting to AS9102 standard (±0.05mm).');
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings,
+    checkedFields: {
+      htsCodeValid,
+      currencyValid,
+      toleranceValid,
+      moqValid
+    }
   };
 }
