@@ -56,7 +56,7 @@ The system combines a reproducible **10-stage modular Python pipeline** (`procur
 You can run the entire pipeline in one command, or step through **each individual stage** during your presentation or demo.
 
 ### Step 1: Data Ingestion & SHA-256 Provenance
-Loads `tsaf_procurement_dataset.csv` (`N=144` monthly observations, 2015–2026) and generates a SHA-256 fingerprint:
+Loads `tsaf_procurement_dataset.csv` (`N=240` monthly observations, 2007–2026, including 2008 GFC, 2020 COVID crunch, and 2024 Red Sea shocks) and generates a SHA-256 fingerprint:
 ```bash
 python3 -m procurement_tsaf.cli step --stage ingest
 ```
@@ -68,7 +68,7 @@ python3 -m procurement_tsaf.cli step --stage preprocess
 ```
 
 ### Step 3: 9-Model Training, Rolling-Origin CV & Zero-Leakage Audit
-Evaluates `ensemble`, `sarima`, `holt_winters`, `arma66`, `ar12`, `rf_ml`, `arima212`, `snaive`, and `lstm` across 3 chronological 12-month folds while running a future-mutation zero-leakage test:
+Evaluates `ensemble`, `sarima`, `holt_winters`, `arma66`, `ar12`, `rf_ml`, `arima212`, `snaive`, and `lstm` across 4 chronological 12-month folds while running a future-mutation zero-leakage test:
 ```bash
 python3 -m procurement_tsaf.cli step --stage train
 ```

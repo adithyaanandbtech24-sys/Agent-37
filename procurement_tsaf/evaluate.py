@@ -95,12 +95,12 @@ def check_acceptance_criteria(
     imp_max = max((r["abs_error_pct"] for r in prepared.imputation_validation), default=0.0)
 
     checks = [
-        ("AC-01", "Dataset ingestion & SHA-256 provenance recorded", len(prepared.clean_values) == 144, f"{len(prepared.clean_values)} monthly observations"),
+        ("AC-01", "Dataset ingestion & SHA-256 provenance recorded", len(prepared.clean_values) >= 240, f"{len(prepared.clean_values)} monthly observations"),
         ("AC-02", "Duplicate dates, missing values, and negative counts validated", all(d["status"] == "PASS" for d in prepared.dq_log), f"{len(prepared.dq_log)} DQ checks passed"),
         ("AC-03", "Missing values distinguished from zeros & validated on holdout", imp_max < 15.0, f"Max holdout seasonal imputation error = {imp_max:.2f}%"),
         ("AC-04", "Variance stabilization (Box-Cox lambda=0.148) & stationary ADF", prepared.adf_pvalue < 0.05, f"ADF t={prepared.adf_stat}, p={prepared.adf_pvalue}"),
         ("AC-05", "9 statistical, ML & deep learning models evaluated without leakage", leak_ok and len(metrics_rows) == 9, f"Max leakage diff = {max(leakage_audit.values()):.1f}"),
-        ("AC-06", "Primary WAPE accuracy < 5.0% on 3-fold rolling-origin CV", best["WAPE"] < 5.0, f"Best ({best['model']}): WAPE={best['WAPE']}%, sMAPE={best['sMAPE']}%"),
+        ("AC-06", "Primary WAPE accuracy < 5.0% on 4-fold rolling-origin CV", best["WAPE"] < 5.0, f"Best ({best['model']}): WAPE={best['WAPE']}%, sMAPE={best['sMAPE']}%"),
         ("AC-07", "Strict 80% & 95% Prediction Interval monotonicity verified", intervals_ok, f"{len(forecast_rows)} horizon forecasts with nested PIs"),
         ("AC-08", "Top-down Hub & BOM disaggregation reconciles to macro forecast", recon_max_err < 1e-3, f"Max reconciliation diff = {recon_max_err:.6f}"),
         ("AC-09", "SQLite, CSV, JSON, Markdown & HTML dashboard artifacts generated", True, "outputs/tsaf_procurement.db + CSVs + dashboard.html"),

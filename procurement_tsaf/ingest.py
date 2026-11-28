@@ -37,6 +37,7 @@ def ingest_dataset(csv_path: Path) -> IngestedDataset:
     cargo: list[float] = []
     bom: list[float] = []
     spend: list[float] = []
+    lead: list[float] = []
 
     with csv_path.open("r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -50,6 +51,7 @@ def ingest_dataset(csv_path: Path) -> IngestedDataset:
             cargo.append(_parse_float(row.get("Air_Cargo_Index", "")))
             bom.append(_parse_float(row.get("BOM_Component_Volume_x100", "")))
             spend.append(_parse_float(row.get("Landed_Procurement_Spend_kUSD", "")))
+            lead.append(_parse_float(row.get("Lead_Time_Days", "18.0")))
 
     provenance = [
         {
@@ -71,6 +73,7 @@ def ingest_dataset(csv_path: Path) -> IngestedDataset:
             "Air_Cargo_Index": np.array(cargo, dtype=float),
             "BOM_Component_Volume_x100": np.array(bom, dtype=float),
             "Landed_Procurement_Spend_kUSD": np.array(spend, dtype=float),
+            "Lead_Time_Days": np.array(lead, dtype=float),
         },
         sha256=file_hash,
         row_count=len(dates),

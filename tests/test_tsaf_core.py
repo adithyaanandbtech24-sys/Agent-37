@@ -36,9 +36,9 @@ class TestProcurementTsaf(unittest.TestCase):
         )
 
     def test_01_dataset_ingestion_and_provenance(self) -> None:
-        self.assertEqual(self.dataset.row_count, 144)
+        self.assertEqual(self.dataset.row_count, 240)
         self.assertEqual(len(self.dataset.sha256), 64)
-        self.assertEqual(len(self.dataset.series), 3)
+        self.assertEqual(len(self.dataset.series), 4)
 
     def test_02_duplicate_dates_detected(self) -> None:
         dup_dates = ["2020-01-01", "2020-01-01", "2020-02-01"]

@@ -13,10 +13,11 @@ CONFIG = {
         "Air_Cargo_Index": "Macro Air-Cargo Spot Rate Index (Points)",
         "BOM_Component_Volume_x100": "BOM Component Demand Volume (x100 Units)",
         "Landed_Procurement_Spend_kUSD": "Landed Hardware Procurement Spend ($k USD)",
+        "Lead_Time_Days": "Average Supplier Lead Time (Days)",
     },
     "boxcox_lambda": 0.148,
     "seasonal_period": 12,
-    "rolling_origins": [108, 120, 132],  # 3 chronological 12-month backtest folds
+    "rolling_origins": [180, 192, 204, 216],  # 4 chronological 12-month backtest folds (2022-2025)
     "backtest_horizon": 12,
     "forecast_horizons_days": [30, 60, 90],
     "anomaly_z_threshold": 1.95,

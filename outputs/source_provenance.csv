@@ -1,2 +1,2 @@
 source_id,file_name,ingested_at,rows,date_start,date_end,sha256,licence
-PROC_TSAF_01,tsaf_procurement_dataset.csv,2026-11-28 17:53:31,144,2015-01-01,2026-12-01,a43fe63ab897194325689f7e125e110f099d802729f9e60f8f729a79aa79d162,Academic / Supply Chain Telemetry
+PROC_TSAF_01,tsaf_procurement_dataset.csv,2026-11-28 19:24:17,240,2007-01-01,2026-12-01,ebe5857a210e9bc08fae3276af97a9aa8a746dcc6ac88e2fa024e5a1c4eff34a,Academic / Supply Chain Telemetry

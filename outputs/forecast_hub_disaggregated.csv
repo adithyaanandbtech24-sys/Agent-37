@@ -1,16 +1,16 @@
 horizon,hub_id,hub_name,primary_bom,share_pct,allocated_index_pts,lower_80,upper_80
-+30d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,176.2,174.1,178.31
-+30d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,124.38,122.89,125.87
-+30d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,93.28,92.17,94.4
-+30d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,72.55,71.69,73.42
-+30d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,51.84,51.2,52.45
-+60d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,169.45,165.23,173.66
-+60d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,119.61,116.63,122.59
-+60d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,89.71,87.47,91.94
-+60d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,69.77,68.03,71.51
-+60d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,49.83,48.6,51.08
-+90d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,171.88,165.56,178.21
-+90d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,121.33,116.86,125.8
-+90d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,91.0,87.65,94.35
-+90d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,70.78,68.17,73.38
-+90d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,50.55,48.69,52.41
++30d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,224.48,222.38,226.59
++30d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,158.46,156.97,159.95
++30d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,118.84,117.73,119.96
++30d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,92.43,91.57,93.3
++30d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,66.04,65.4,66.65
++60d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,218.13,213.91,222.34
++60d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,153.97,150.99,156.95
++60d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,115.48,113.24,117.71
++60d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,89.82,88.08,91.55
++60d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,64.15,62.91,65.4
++90d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,221.07,214.74,227.39
++90d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,156.05,151.58,160.51
++90d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,117.04,113.69,120.39
++90d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,91.03,88.42,93.63
++90d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,65.01,63.16,66.88

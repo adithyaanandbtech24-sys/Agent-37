@@ -208,7 +208,7 @@ export const TsafForecastPanel: React.FC<TsafForecastPanelProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `tsaf_${selectedModel}_${horizonDays}d_n144.csv`;
+    a.download = `tsaf_${selectedModel}_${horizonDays}d_n240.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -514,7 +514,7 @@ export const TsafForecastPanel: React.FC<TsafForecastPanelProps> = ({
                 </svg>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                   <div style={{ display: 'flex', gap: 16, fontSize: '11px', color: '#64748B', fontFamily: "'Roboto Mono', monospace" }}>
-                    <span>━━ Actual (Test Split: 24 Months)</span>
+                    <span>━━ Actual (Test Split: 48 Months)</span>
                     <span style={{ color: selectedModel === 'lstm' ? '#EF4444' : '#309EFE' }}>╌╌ Predicted ({backtest.modelName})</span>
                   </div>
                   <div style={{ fontSize: '10.5px', fontFamily: "'Roboto Mono', monospace", color: '#475569' }}>

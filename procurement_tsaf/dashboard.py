@@ -84,7 +84,7 @@ def write_html_dashboard(
   <div id="overview" class="panel active">
     <div class="grid" id="kpis"></div>
     <div class="card"><h2>Historical Air-Cargo Index + 12-Month Centered Trend</h2><svg id="chart-raw" viewBox="0 0 900 260"></svg></div>
-    <div class="card"><h2>Box-Jenkins Correlogram: ACF &amp; PACF (95% Bartlett Confidence Band &plusmn;0.163)</h2><svg id="chart-acf" viewBox="0 0 900 220"></svg></div>
+    <div class="card"><h2>Box-Jenkins Correlogram: ACF &amp; PACF (95% Bartlett Confidence Band &plusmn;0.127)</h2><svg id="chart-acf" viewBox="0 0 900 220"></svg></div>
   </div>
 
   <div id="models" class="panel">

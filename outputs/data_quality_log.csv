@@ -2,4 +2,4 @@ series,step,status,count,detail
 Air_Cargo_Index,duplicate_dates,PASS,0,Unique monthly timestamps verified
 Air_Cargo_Index,missing_values,PASS,0,0 gaps detected
 Air_Cargo_Index,invalid_values,PASS,0,All observed values strictly positive
-Air_Cargo_Index,coverage,PASS,144,144 monthly periods covering 2015-01-01 to 2026-12-01
+Air_Cargo_Index,coverage,PASS,240,240 monthly periods covering 2007-01-01 to 2026-12-01

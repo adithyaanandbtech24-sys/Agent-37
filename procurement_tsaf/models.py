@@ -53,20 +53,20 @@ def _sarima_step(y_hist: np.ndarray, step: int = 1) -> float:
     sd = log_y[m:] - log_y[:-m]          # seasonal diff (s=12)
     dsd = np.diff(sd)                     # regular diff of seasonal diff: length n - 13
 
-    # Fit AR(2) + seasonal MA/AR proxy at lag 12 on stationary dsd
-    start = 12 if len(dsd) > 20 else 2
+    # Fit AR(3) + seasonal MA/AR proxy at lag 12 on stationary dsd
+    start = 12 if len(dsd) > 20 else 3
     rows_X, rows_y = [], []
     for t in range(start, len(dsd)):
         lag12 = float(dsd[t - 12]) if t >= 12 else 0.0
-        rows_X.append([1.0, float(dsd[t - 1]), float(dsd[t - 2]), lag12])
+        rows_X.append([1.0, float(dsd[t - 1]), float(dsd[t - 2]), float(dsd[t - 3]), lag12])
         rows_y.append(float(dsd[t]))
     X = np.array(rows_X)
     tgt = np.array(rows_y)
-    reg = np.diag([0.0, 1e-2, 1e-2, 1e-2])
+    reg = np.diag([0.0, 1e-2, 1e-2, 1e-2, 1e-2])
     beta = np.linalg.solve(X.T @ X + reg, X.T @ tgt)
 
     lag12_now = float(dsd[-12]) if len(dsd) >= 12 else 0.0
-    dsd_hat = float(np.array([1.0, float(dsd[-1]), float(dsd[-2]), lag12_now]) @ beta)
+    dsd_hat = float(np.array([1.0, float(dsd[-1]), float(dsd[-2]), float(dsd[-3]), lag12_now]) @ beta)
     sd_hat = float(sd[-1]) + dsd_hat
     return float(math.exp(float(log_y[-m]) + sd_hat))
 

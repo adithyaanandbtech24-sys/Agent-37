@@ -1,66 +1,114 @@
 {
-  "generated_at": "2026-11-28 17:53:31",
+  "generated_at": "2026-11-28 19:24:17",
   "dataset": "tsaf_procurement_dataset.csv",
-  "dataset_sha256": "a43fe63ab897194325689f7e125e110f099d802729f9e60f8f729a79aa79d162",
+  "dataset_sha256": "ebe5857a210e9bc08fae3276af97a9aa8a746dcc6ac88e2fa024e5a1c4eff34a",
   "series": "Air_Cargo_Index",
   "boxcox_lambda": 0.148,
-  "observations": 144,
-  "rolling_folds": 3,
+  "observations": 240,
+  "rolling_folds": 4,
   "selected_model": "sarima",
   "anomalies_flagged": [
     {
-      "date": "2015-11-01",
-      "value": 177.92,
-      "residual": -47.69,
-      "z_score": -3.2
+      "date": "2007-10-01",
+      "value": 123.44,
+      "residual": -46.2,
+      "z_score": -2.05
     },
     {
-      "date": "2016-11-01",
-      "value": 219.4,
-      "residual": -34.9,
-      "z_score": -2.33
+      "date": "2007-11-01",
+      "value": 135.82,
+      "residual": -75.98,
+      "z_score": -3.38
     },
     {
-      "date": "2023-11-01",
-      "value": 489.58,
-      "residual": 32.96,
-      "z_score": 2.27
+      "date": "2007-12-01",
+      "value": 129.29,
+      "residual": -47.01,
+      "z_score": -2.08
     },
     {
-      "date": "2024-10-01",
-      "value": 480.8,
-      "residual": 29.15,
-      "z_score": 2.01
+      "date": "2008-02-01",
+      "value": 87.84,
+      "residual": 46.21,
+      "z_score": 2.09
     },
     {
-      "date": "2024-11-01",
-      "value": 522.33,
-      "residual": 36.43,
-      "z_score": 2.51
+      "date": "2008-03-01",
+      "value": 88.38,
+      "residual": 45.23,
+      "z_score": 2.04
     },
     {
-      "date": "2025-11-01",
-      "value": 553.12,
-      "residual": 37.86,
-      "z_score": 2.6
+      "date": "2008-11-01",
+      "value": 165.33,
+      "residual": -64.82,
+      "z_score": -2.88
     },
     {
-      "date": "2025-12-01",
-      "value": 517.84,
-      "residual": 31.36,
-      "z_score": 2.16
-    },
-    {
-      "date": "2026-02-01",
-      "value": 342.02,
-      "residual": -34.72,
+      "date": "2009-11-01",
+      "value": 209.05,
+      "residual": -52.26,
       "z_score": -2.32
     },
     {
-      "date": "2026-03-01",
-      "value": 342.95,
-      "residual": -34.42,
+      "date": "2010-11-01",
+      "value": 238.44,
+      "residual": -51.89,
       "z_score": -2.3
+    },
+    {
+      "date": "2022-11-01",
+      "value": 660.96,
+      "residual": 57.24,
+      "z_score": 2.58
+    },
+    {
+      "date": "2023-11-01",
+      "value": 683.24,
+      "residual": 46.44,
+      "z_score": 2.1
+    },
+    {
+      "date": "2024-11-01",
+      "value": 719.1,
+      "residual": 50.71,
+      "z_score": 2.29
+    },
+    {
+      "date": "2025-02-01",
+      "value": 435.83,
+      "residual": -54.7,
+      "z_score": -2.43
+    },
+    {
+      "date": "2025-03-01",
+      "value": 445.37,
+      "residual": -44.11,
+      "z_score": -1.95
+    },
+    {
+      "date": "2025-10-01",
+      "value": 684.81,
+      "residual": 44.03,
+      "z_score": 1.99
+    },
+    {
+      "date": "2025-11-01",
+      "value": 765.74,
+      "residual": 83.62,
+      "z_score": 3.76
+    },
+    {
+      "date": "2025-12-01",
+      "value": 695.37,
+      "residual": 48.1,
+      "z_score": 2.17
+    },
+    {
+      "date": "2026-02-01",
+      "value": 468.09,
+      "residual": -44.28,
+      "z_score": -1.96
     }
   ],
   "leakage_audit": {
@@ -75,5 +123,5 @@
     "lstm": 0.0
   },
   "reconciliation_max_err": 0.0,
-  "elapsed_seconds": 0.023
+  "elapsed_seconds": 0.073
 }

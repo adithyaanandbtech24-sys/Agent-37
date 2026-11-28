@@ -4,11 +4,11 @@ import path from 'node:path';
 
 console.log('Running TSAF Automated Integrity & Leakage Verification Suite...');
 
-// 1. Verify dataset CSV integrity (N=144, no missing/negative values)
+// 1. Verify dataset CSV integrity (N=240, no missing/negative values)
 const csvPath = path.resolve('tsaf_procurement_dataset.csv');
 assert.ok(fs.existsSync(csvPath), 'tsaf_procurement_dataset.csv must exist');
 const lines = fs.readFileSync(csvPath, 'utf-8').trim().split('\n');
-assert.equal(lines.length - 1, 144, 'Dataset must contain exactly 144 monthly observations');
+assert.equal(lines.length - 1, 240, 'Dataset must contain exactly 240 monthly observations');
 
 for (let i = 1; i < lines.length; i++) {
   const cols = lines[i].split(',');
@@ -24,8 +24,8 @@ for (let i = 1; i < lines.length; i++) {
 const summaryPath = path.resolve('outputs/run_summary.json');
 assert.ok(fs.existsSync(summaryPath), 'outputs/run_summary.json must exist (run tsaf_pipeline.py)');
 const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf-8'));
-assert.equal(summary.observations, 144, 'Pipeline must process 144 observations');
-assert.equal(summary.rolling_folds, 3, 'Rolling-origin backtest must evaluate 3 chronological folds');
+assert.equal(summary.observations, 240, 'Pipeline must process 240 observations');
+assert.equal(summary.rolling_folds, 4, 'Rolling-origin backtest must evaluate 4 chronological folds');
 
 for (const [model, leak] of Object.entries(summary.leakage_audit)) {
   assert.equal(leak, 0, `Data leakage detected for ${model}: ${leak}`);

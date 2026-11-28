@@ -27,7 +27,7 @@ def write_final_report(
         f"- **ADF Unit-Root Test:** `t = {prepared.adf_stat}` (`p = {prepared.adf_pvalue}`, Stationary Verified)",
         f"- **Residual Anomalies Flagged (`|z| >= 1.95`):** {len(prepared.anomalies)}",
         "",
-        "## 2. 9-Model Benchmark Leaderboard (3-Fold Chronological Rolling-Origin CV)",
+        "## 2. 9-Model Benchmark Leaderboard (4-Fold Chronological Rolling-Origin CV)",
         "",
         "| Model | Description | WAPE (%) | sMAPE (%) | RMSE | MAE | R2 | Ljung-Box Q | Leakage |",
         "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
