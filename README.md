@@ -26,7 +26,14 @@ An end-to-end **Time Series Analysis & Forecasting (TSAF)** framework for global
 
 ---
 
-## Notebook Pipeline (Step-by-Step Sequential Execution)
+## Primary Notebooks (All Models vs. Chosen Single Model)
+
+1. **[`01_All_Models_Benchmark.ipynb`](01_All_Models_Benchmark.ipynb)** — Benchmarks all **9 models** (`SARIMA`, `Ensemble`, `Holt-Winters`, `AR(12)`, `ARMA(6,6)`, `Random Forest`, `Seasonal Naive`, `ARIMA(2,1,2)`, `LSTM`) across 4 chronological folds (`0.0` leakage) to justify selecting **`SARIMA(1,1,1)(1,1,1)12`** as the #1 champion (`0.83%` WAPE, `R² = 0.9968`).
+2. **[`02_Chosen_Model_SARIMA_Final.ipynb`](02_Chosen_Model_SARIMA_Final.ipynb)** — Dedicated end-to-end production notebook using **only our chosen single model (`SARIMA(1,1,1)(1,1,1)12`)** on `Air_Cargo_Index` (`N=240`, 2007–2026): Ingestion, Cleaning, 2×12 Decomposition, Box-Cox + ADF, ACF/PACF, SARIMA 4-fold CV + Ljung-Box white-noise check (`Q = 10.968`), 90-Day Forecast (80% & 95% PIs), and Top-Down Hub Disaggregation.
+
+---
+
+## Modular Notebook Pipeline (Step-by-Step)
 
 Each stage of the TSAF workflow is cleanly separated into its own runnable notebook (works both locally and in **Google Colab** via auto-clone):
 
