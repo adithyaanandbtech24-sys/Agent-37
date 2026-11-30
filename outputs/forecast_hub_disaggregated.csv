@@ -1,16 +1,16 @@
 horizon,hub_id,hub_name,primary_bom,share_pct,allocated_index_pts,lower_80,upper_80
-+30d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,224.48,222.38,226.59
++30d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,224.49,222.38,226.59
 +30d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,158.46,156.97,159.95
-+30d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,118.84,117.73,119.96
-+30d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,92.43,91.57,93.3
-+30d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,66.04,65.4,66.65
++30d,LAX,Torrance Hub,STM32H7 Flight Controllers,18.0,118.84,117.73,119.96
++30d,FDH,Lake Constance Hub,Brushless Propulsion Systems,14.0,92.44,91.57,93.3
++30d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,66.02,65.41,66.65
 +60d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,218.13,213.91,222.34
 +60d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,153.97,150.99,156.95
-+60d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,115.48,113.24,117.71
-+60d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,89.82,88.08,91.55
++60d,LAX,Torrance Hub,STM32H7 Flight Controllers,18.0,115.48,113.25,117.71
++60d,FDH,Lake Constance Hub,Brushless Propulsion Systems,14.0,89.82,88.08,91.55
 +60d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,64.15,62.91,65.4
-+90d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,221.07,214.74,227.39
++90d,SZX,Shenzhen Hub,Toray T700 Carbon Airframes,34.0,221.07,214.74,227.4
 +90d,RMQ,Taichung Hub,CNC Aluminum & Gimbal Assemblies,24.0,156.05,151.58,160.51
-+90d,LAX,Torrance Hub,STM32H7 Flight Controllers & Avionics,18.0,117.04,113.69,120.39
-+90d,FDH,Lake Constance Hub,Brushless Propulsion & Telemetry,14.0,91.03,88.42,93.63
++90d,LAX,Torrance Hub,STM32H7 Flight Controllers,18.0,117.04,113.69,120.39
++90d,FDH,Lake Constance Hub,Brushless Propulsion Systems,14.0,91.03,88.42,93.63
 +90d,MXL,Mexicali Hub,Wiring Harnesses & LiPo Packs,10.0,65.01,63.16,66.88
