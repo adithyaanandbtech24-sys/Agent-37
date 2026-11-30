@@ -37,29 +37,46 @@ An end-to-end **Time Series Analysis & Forecasting (TSAF)** framework for global
 
 Each stage of the TSAF workflow is cleanly separated into its own runnable notebook (works both locally and in **Google Colab** via auto-clone):
 
-### [`00_data_exploration.ipynb`](00_data_exploration.ipynb) — Exploratory Data Analysis
+### [`notebooks/00_data_exploration.ipynb`](notebooks/00_data_exploration.ipynb) — Exploratory Data Analysis
 - Loads `tsaf_procurement_dataset.csv` (`240` months: `192` Train / `48` Test) and verifies SHA-256 provenance.
 - Audits duplicate timestamps, missing values, and cross-series summary statistics.
 - Inspects the 3 macroeconomic supply-chain shock regimes and plots all 4 telemetry channels.
 
-### [`01_preprocessing_and_stationarity.ipynb`](01_preprocessing_and_stationarity.ipynb) — Box-Jenkins Preprocessing
+### [`notebooks/01_preprocessing_and_stationarity.ipynb`](notebooks/01_preprocessing_and_stationarity.ipynb) — Box-Jenkins Preprocessing
 - Classical **2×12 centered moving average decomposition** ($Y_t = T_t + S_t + R_t$).
 - Residual anomaly detection ($|z| \ge 1.95$), flagging `17` shock outliers.
 - **Box-Cox transformation** ($\lambda = 0.148$) + lag-12 seasonal & 2nd-order differencing.
 - **Augmented Dickey-Fuller (ADF)** verification (`t = -17.666`, `p = 0.0003`) & **Durbin-Levinson ACF/PACF** (`±0.1304` Bartlett bands).
 
-### [`02_forecasting_models.ipynb`](02_forecasting_models.ipynb) — 9 Causal Forecasting Models
+### [`notebooks/02_forecasting_models.ipynb`](notebooks/02_forecasting_models.ipynb) — 9 Causal Forecasting Models
 - Implements `snaive`, `arima212`, `ar12`, `arma66`, `holt_winters`, `sarima`, `rf_ml`, `lstm`, and `ensemble` strictly causally.
 
-### [`03_evaluation_and_leakage.ipynb`](03_evaluation_and_leakage.ipynb) — Benchmark & Zero-Leakage Audit
+### [`notebooks/03_evaluation_and_leakage.ipynb`](notebooks/03_evaluation_and_leakage.ipynb) — Benchmark & Zero-Leakage Audit
 - Evaluates all 9 models across **4 chronological rolling-origin folds** (`[180, 192, 204, 216]`).
 - Verifies **0.0 data leakage** via future-mutation testing and **Ljung-Box $Q$** residual whiteness (`Q = 10.97 < 15.507`).
 - Demonstrates the **Box-Jenkins Principle of Parsimony**: `SARIMA(1,1,1)(1,1,1)12` (`0.83%` WAPE, `R² = 0.9968`) outperforms `ARIMA(2,1,2)` (`6.64%` WAPE) and `LSTM` (`13.02%` WAPE).
 
-### [`04_forecast_and_hub_disaggregation.ipynb`](04_forecast_and_hub_disaggregation.ipynb) — 90-Day Forecast & Hub Allocation
+### [`notebooks/04_forecast_and_hub_disaggregation.ipynb`](notebooks/04_forecast_and_hub_disaggregation.ipynb) — 90-Day Forecast & Hub Allocation
 - Generates `+30d`, `+60d`, `+90d` macro forecasts with calibrated **80% & 95% Prediction Intervals**.
 - Disaggregates top-down across 5 global AVL hubs (`SZX`, `RMQ`, `LAX`, `FDH`, `MXL`) with `0.000000` reconciliation error.
 - Verifies all **10 SRS Acceptance Criteria (`AC-01`..`AC-10`)**.
+
+---
+
+## Repository Structure
+
+```text
+Agent-37/
+├── 01_All_Models_Benchmark.ipynb         # All 9 models benchmarked side-by-side
+├── 02_Chosen_Model_SARIMA_Final.ipynb    # Chosen single model (SARIMA) end-to-end
+├── notebooks/                            # Modular step-by-step TSAF notebooks (00–04)
+├── procurement_tsaf/                     # 10-stage modular Python CLI package
+├── outputs/                              # SQLite DB, CSVs, final_report.md, dashboard.html
+├── tests/                                # Python unit tests (10/10) + Node integrity audit
+├── src/                                  # Interactive React 19 + TypeScript Web Workbench
+├── tsaf_procurement_dataset.csv          # 240-month procurement telemetry (2007–2026)
+└── README.md
+```
 
 ---
 
