@@ -13,35 +13,35 @@ interface TsafConceptInfo {
 
 const STEP_TSAF_MAP: Record<ProcurementWorkflowStep, TsafConceptInfo> = {
   spec: {
-    stepLabel: 'Step 1 Executed · Requisition & BOM Spec',
-    tsafConcept: 'Time Series Ingestion, Box-Cox (λ = 0.148) & Seasonality Check',
+    stepLabel: 'Step 1 · Order & Part Details',
+    tsafConcept: 'Cleaning Data & Checking Busy Seasons',
     howUsed:
-      'Your BOM quantity is mapped onto 240 months (2007–2026) of procurement telemetry. Box-Cox stabilizes expanding variance and 2×12 decomposition separates secular growth (+2.18/mo) from Q3/Q4 factory rushes before quoting.',
-    formulaOrMetric: 'ADF Stationary p = 0.0003 · 17 Historical Shocks Flagged (|z| ≥ 1.95)',
+      'We look at 20 years of past orders to see which months are normally busy (like before holidays) and smooth out sudden price jumps so we know the real demand before asking suppliers for quotes.',
+    formulaOrMetric: '240 Months Checked · 17 Unusual Spikes Found & Handled',
     notebookRef: '02_Chosen_Model_SARIMA_Final.ipynb (Steps 2–5)'
   },
   sourcing: {
-    stepLabel: 'Step 2 Executed · Global Hub & AVL Sourcing',
-    tsafConcept: 'Top-Down Hub Disaggregation (Macro → 5 Hubs)',
+    stepLabel: 'Step 2 · Finding Suppliers',
+    tsafConcept: 'Splitting Total Demand Across 5 Factories',
     howUsed:
-      'The macro SARIMA +90d demand forecast (650.20 pts) is disaggregated top-down across Shenzhen (34%), Taichung (24%), Torrance (18%), Lake Constance (14%), and Mexicali (10%) to rank which suppliers have spare capacity.',
-    formulaOrMetric: 'Max Reconciliation Error = 0.000000 · Exact Hub Sum Additivity',
+      'We take our total 90-day forecast (650.20) and divide it fairly across our 5 factory hubs — Shenzhen (34%), Taichung (24%), Torrance (18%), Lake Constance (14%), and Mexicali (10%) — to see who has free capacity.',
+    formulaOrMetric: 'All 5 Factory Shares Add Up 100% Exactly (0.000000 Error)',
     notebookRef: '02_Chosen_Model_SARIMA_Final.ipynb (Step 8)'
   },
   shipping: {
-    stepLabel: 'Step 3 Executed · Carrier Dispatch & Flight Watch',
-    tsafConcept: 'SARIMA(1,1,1)(1,1,1)₁₂ Forecast & 80% / 95% Prediction Intervals',
+    stepLabel: 'Step 3 · Booking Air Freight',
+    tsafConcept: 'SARIMA Forecast + Safe Price Range (80% & 95%)',
     howUsed:
-      'Our #1 model (SARIMA) projects air-cargo spot rates +30d/+60d/+90d ahead. When the 80% upper prediction band breaches corridor capacity, Docket locks e-AWB contract freight 21+ days early to avoid spot charter surcharges.',
-    formulaOrMetric: 'SARIMA WAPE = 0.83% · R² = 0.9968 · +90d 80% PI [631.6, 668.8]',
+      'Our best model (SARIMA) predicts shipping demand 30, 60, and 90 days ahead. If the forecast shows flights getting crowded, we book cargo space 21+ days early so we do not pay expensive last-minute rates.',
+    formulaOrMetric: 'SARIMA Error = 0.83% (99.7% Match) · Safe Band: [631.6 – 668.8]',
     notebookRef: '01_All_Models_Benchmark.ipynb & 02_Chosen_Model_SARIMA_Final.ipynb (Step 7)'
   },
   dock: {
-    stepLabel: 'Step 4 Executed · Dock Scan, QA & 3-Way Match',
-    tsafConcept: 'Residual White-Noise Check (Ljung-Box Q) & Anomaly Feedback',
+    stepLabel: 'Step 4 · Delivery & Invoice Check',
+    tsafConcept: 'Spotting Delays & Learning From Actuals',
     howUsed:
-      'Actual landed cost and supplier lead time (Lead_Time_Days) are compared against SARIMA predictions. Any variance exceeding |z| ≥ 1.95 is flagged as a shock anomaly and fed back into the next rolling fold with 0.0 leakage.',
-    formulaOrMetric: 'Ljung-Box Q = 10.97 (< 15.51 White Noise ✓) · Data Leakage = 0.0',
+      'We compare the real delivery time and final bill against what SARIMA predicted. If a shipment is unusually late or costly, we flag it as an anomaly and feed the real numbers back to keep future forecasts sharp.',
+    formulaOrMetric: 'Forecast Errors Are Pure Random Noise ✓ · Zero Data Leakage (0.0)',
     notebookRef: '02_Chosen_Model_SARIMA_Final.ipynb (Steps 4 & 7)'
   }
 };
