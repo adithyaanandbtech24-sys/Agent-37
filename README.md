@@ -1,147 +1,98 @@
-# TSAF — Hardware Procurement Time Series Analysis & Forecasting (`Docket / AGENT37`)
+# Global Hardware Procurement Time-Series Analysis & Forecasting (`Docket / AGENT37`)
 
-A complete **Time Series Analysis & Forecasting (TSAF)** pipeline and interactive workbench built around **global hardware procurement, BOM component volume, and air-cargo spot rate volatility**.
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+[![Dataset: 240 Months](https://img.shields.io/badge/Dataset-240%20Months%20(2007--2026)-success.svg)](tsaf_procurement_dataset.csv)
+[![Leakage: 0.0](https://img.shields.io/badge/Data%20Leakage-0.0%20Verified-brightgreen.svg)](tests/test_tsaf_core.py)
 
-The system combines a reproducible **10-stage modular Python pipeline** (`procurement_tsaf`), SQLite/CSV/HTML report exports, automated zero-leakage unit tests, and a **live React + TypeScript interactive workbench** connecting forecasts directly to procurement spend governance.
-
-> **Academic Focus:** Designed specifically for Time Series Analysis & Forecasting evaluation — implementing Box-Jenkins preprocessing (Box-Cox variance stabilization, 12-lag seasonal & 2nd-order differencing, ADF testing), Durbin-Levinson ACF/PACF correlograms, Ljung-Box residual diagnostics, 9 competing statistical/ML/DL models under rolling-origin cross-validation, and top-down hub disaggregation.
-
----
-
-## 1. Pipeline Architecture
-
-```text
-   Historical Procurement Datasets
-                  |
-                  v
-           Data Ingestion
-                  |
-                  v
-      Data Cleaning & Validation
-                  |
-                  v
-     Missing Data Identification
-                  |
-                  v
-     Historical Data Preparation
-      (Box-Cox + Lag-12 + ADF)
-                  |
-                  v
-      Model Training & Evaluation
-       (9 Models, 3-Fold CV)
-                  |
-                  v
-    Macro-Level Freight Forecast
-       (80% & 95% Intervals)
-                  |
-                  v
-    Component-wise & Hub Forecast
-     (SZX, RMQ, LAX, FDH, MXL)
-                  |
-                  v
-        Forecast Validation
-     (Leakage=0.0 + AC-01..AC-10)
-                  |
-                  v
-        SQLite + CSV Outputs
-                  |
-                  v
-   Interactive Web & HTML Dashboards
-```
+An end-to-end **Time Series Analysis & Forecasting (TSAF)** framework for global hardware procurement, BOM component demand, and trans-Pacific air-cargo spot capacity—combining **5 sequential Jupyter notebooks**, a **10-stage modular Python pipeline (`procurement_tsaf`)**, automated **zero-leakage tests**, and a **live React + TypeScript interactive workbench**.
 
 ---
 
-## 2. Step-by-Step Pipeline Execution (Python CLI)
+## Core Procurement Telemetry (`N = 240` Months, 2007–2026)
 
-You can run the entire pipeline in one command, or step through **each individual stage** during your presentation or demo.
+| Feature Name | Description | Supply-Chain Role |
+| :--- | :--- | :--- |
+| `Air_Cargo_Index` | Trans-Pacific Air-Cargo Spot Rate Index | Primary freight capacity & spot-pricing benchmark |
+| `BOM_Component_Volume_x100` | Discrete Hardware BOM Volume (×100 units) | Carbon airframes, STM32 MCUs, gimbal actuators |
+| `Landed_Procurement_Spend_kUSD` | Landed Hardware Spend ($k USD) | Total landed cost incl. duties, freight & compliance |
+| `Lead_Time_Days` | Average Supplier Lead Time (Days) | Cross-border transit & customs clearance latency |
 
-### Step 1: Data Ingestion & SHA-256 Provenance
-Loads `tsaf_procurement_dataset.csv` (`N=240` monthly observations, 2007–2026, including 2008 GFC, 2020 COVID crunch, and 2024 Red Sea shocks) and generates a SHA-256 fingerprint:
+### Macroeconomic Regimes & Supply-Chain Shocks
+1. **Nominal Seasonal Baseload (`2007–2026`)**: Compound secular trend (`+2.18/mo`) with 12-month annual periodicity (Q3 production ramp & Q4 fiscal-year surge).
+2. **2008–09 Global Financial Crisis Contraction (`2008-09`–`2009-09`)**: Macroeconomic freight demand dip (`Mean = 130.44`).
+3. **2020–21 COVID-19 Air-Cargo & Chip Crunch (`2020-07`–`2021-11`)**: Severe capacity squeeze (`Peak = 620.16`).
+4. **2024 Red Sea Diversion Freight Surge (`2024-01`–`2024-11`)**: Maritime-to-air spillover shock (`Peak = 719.10`).
+
+---
+
+## Notebook Pipeline (Step-by-Step Sequential Execution)
+
+Each stage of the TSAF workflow is cleanly separated into its own runnable notebook (works both locally and in **Google Colab** via auto-clone):
+
+### [`00_data_exploration.ipynb`](00_data_exploration.ipynb) — Exploratory Data Analysis
+- Loads `tsaf_procurement_dataset.csv` (`240` months: `192` Train / `48` Test) and verifies SHA-256 provenance.
+- Audits duplicate timestamps, missing values, and cross-series summary statistics.
+- Inspects the 3 macroeconomic supply-chain shock regimes and plots all 4 telemetry channels.
+
+### [`01_preprocessing_and_stationarity.ipynb`](01_preprocessing_and_stationarity.ipynb) — Box-Jenkins Preprocessing
+- Classical **2×12 centered moving average decomposition** ($Y_t = T_t + S_t + R_t$).
+- Residual anomaly detection ($|z| \ge 1.95$), flagging `17` shock outliers.
+- **Box-Cox transformation** ($\lambda = 0.148$) + lag-12 seasonal & 2nd-order differencing.
+- **Augmented Dickey-Fuller (ADF)** verification (`t = -17.666`, `p = 0.0003`) & **Durbin-Levinson ACF/PACF** (`±0.1304` Bartlett bands).
+
+### [`02_forecasting_models.ipynb`](02_forecasting_models.ipynb) — 9 Causal Forecasting Models
+- Implements `snaive`, `arima212`, `ar12`, `arma66`, `holt_winters`, `sarima`, `rf_ml`, `lstm`, and `ensemble` strictly causally.
+
+### [`03_evaluation_and_leakage.ipynb`](03_evaluation_and_leakage.ipynb) — Benchmark & Zero-Leakage Audit
+- Evaluates all 9 models across **4 chronological rolling-origin folds** (`[180, 192, 204, 216]`).
+- Verifies **0.0 data leakage** via future-mutation testing and **Ljung-Box $Q$** residual whiteness (`Q = 10.97 < 15.507`).
+- Demonstrates the **Box-Jenkins Principle of Parsimony**: `SARIMA(1,1,1)(1,1,1)12` (`0.83%` WAPE, `R² = 0.9968`) outperforms `ARIMA(2,1,2)` (`6.64%` WAPE) and `LSTM` (`13.02%` WAPE).
+
+### [`04_forecast_and_hub_disaggregation.ipynb`](04_forecast_and_hub_disaggregation.ipynb) — 90-Day Forecast & Hub Allocation
+- Generates `+30d`, `+60d`, `+90d` macro forecasts with calibrated **80% & 95% Prediction Intervals**.
+- Disaggregates top-down across 5 global AVL hubs (`SZX`, `RMQ`, `LAX`, `FDH`, `MXL`) with `0.000000` reconciliation error.
+- Verifies all **10 SRS Acceptance Criteria (`AC-01`..`AC-10`)**.
+
+---
+
+## Quickstart (CLI, Tests & Interactive Web Workbench)
+
+### 1. Run Python Pipeline & Unit Tests
 ```bash
-python3 -m procurement_tsaf.cli step --stage ingest
-```
+git clone https://github.com/adithyaanandbtech24-sys/Agent-37.git
+cd Agent-37
 
-### Step 2: Data Cleaning, Missing Identification & Box-Jenkins Preparation
-Checks duplicate timestamps, flags non-positive/missing entries (without silent zero-filling), applies Box-Cox ($\lambda = 0.148$), performs lag-12 seasonal + 2nd-order differencing, checks ADF stationarity ($p = 0.0003$), and flags $z$-score anomalies ($|z| \ge 1.95$):
-```bash
-python3 -m procurement_tsaf.cli step --stage preprocess
-```
-
-### Step 3: 9-Model Training, Rolling-Origin CV & Zero-Leakage Audit
-Evaluates `ensemble`, `sarima`, `holt_winters`, `arma66`, `ar12`, `rf_ml`, `arima212`, `snaive`, and `lstm` across 4 chronological 12-month folds while running a future-mutation zero-leakage test:
-```bash
-python3 -m procurement_tsaf.cli step --stage train
-```
-
-### Step 4: Macro 90-Day Forecast & Top-Down Hub Disaggregation
-Computes +30d, +60d, +90d macro forecasts with calibrated **80% & 95% Prediction Intervals**, and disaggregates top-down across global hardware hubs (`SZX`, `RMQ`, `LAX`, `FDH`, `MXL`):
-```bash
-python3 -m procurement_tsaf.cli step --stage forecast
-```
-
-### Step 5: Run Full End-to-End Pipeline (CSVs + SQLite + Markdown + HTML)
-Runs all stages sequentially and populates `outputs/`:
-```bash
+# Run full 10-stage pipeline (exports SQLite, CSVs, Markdown report, HTML dashboard)
 python3 -m procurement_tsaf.cli run
-# or via npm:
-npm run pipeline
-```
-*(Optional: switch target series via `--series BOM_Component_Volume_x100` or `--series Landed_Procurement_Spend_kUSD`)*
 
-### Step 6: Launch Dashboards
-**A. Self-Contained Python HTML Dashboard (`http://127.0.0.1:8765/dashboard.html`):**
-```bash
-python3 -m procurement_tsaf.cli dashboard
+# Run 10 automated Python unit tests (masking, Box-Cox invertibility, zero-leakage, AC-01..AC-10)
+python3 -m unittest discover -s tests -v
 ```
-**B. Live Interactive React Workbench (`http://localhost:5173/`):**
+
+### 2. Launch the Interactive React Web Workbench (`http://localhost:5173/`)
 ```bash
+npm install
 npm run dev
 ```
 
----
-
-## 3. Automated Testing & Acceptance Verification
-
-The repository includes both Python `unittest` unit tests and Node.js end-to-end artifact verification:
-
+### 3. Open Standalone HTML Dashboard (`http://127.0.0.1:8765/dashboard.html`)
 ```bash
-# Run 10 Python unit tests (masking, Box-Cox inversion, zero-leakage, ACF/PACF, AC-01..AC-10)
-python3 -m unittest discover -s tests -v
-
-# Run Node.js artifact & pipeline integrity audit
-npm run verify:tsaf
+python3 -m procurement_tsaf.cli dashboard
 ```
 
 ---
 
-## 4. Forecasting Models & TSAF Results
+## Model Benchmark Summary (4-Fold Rolling-Origin CV)
 
-| Model | Category | WAPE (%) | sMAPE (%) | Ljung-Box Q | Leakage |
-| :--- | :--- | ---: | ---: | ---: | ---: |
-| `ensemble` | Stacked (SARIMA + HW + RF) | **3.22%** | **3.35%** | Pass | `0.0` |
-| `holt_winters` | Triple Exp. Smoothing | **3.32%** | **3.44%** | Pass | `0.0` |
-| `sarima` | $\text{SARIMA}(1,1,1)\times(1,1,1)_{12}$ | **3.51%** | **3.65%** | Pass | `0.0` |
-| `ar12` | Autoregressive Lag-12 | 4.18% | 4.32% | Pass | `0.0` |
-| `arma66` | Mixed ARMA(6,6) | 4.28% | 4.41% | Pass | `0.0` |
-| `rf_ml` | Random Forest / XGBoost | 4.65% | 4.82% | Pass | `0.0` |
-| `lstm` | Deep Sequence LSTM | 6.65% | 6.88% | — | `0.0` |
-| `arima212` | Non-Seasonal ARIMA(2,1,2) | 8.79% | 9.10% | — | `0.0` |
-| `snaive` | Seasonal Naive Baseline | 10.68% | 11.42% | — | `0.0` |
-
-**Academic Finding:** On macroeconomic monthly hardware data ($N=144$), parsimonious seasonal models (`ensemble`, `holt_winters`, `sarima`) outperform data-hungry deep neural networks (`lstm`), validating the **Box-Jenkins Principle of Parsimony**.
-
----
-
-## 5. Generated Outputs (`outputs/`)
-
-| Artifact | Description |
-| :--- | :--- |
-| `outputs/tsaf_procurement.db` | SQLite database (`source_provenance`, `data_quality_log`, `model_metrics`, `forecast_90day`, `forecast_hub_disaggregated`, `acceptance_criteria`) |
-| `outputs/dashboard.html` | Self-contained dark-mode interactive HTML dashboard with inline SVG plots |
-| `outputs/final_report.md` | Automatically generated TSAF execution report |
-| `outputs/model_metrics.csv` | Complete 9-model CV benchmark table + Ljung-Box Q + Leakage metrics |
-| `outputs/forecast_90day.csv` | Macro +30d/+60d/+90d forecasts with 80% & 95% PIs |
-| `outputs/forecast_hub_disaggregated.csv` | Top-down allocation across `SZX`, `RMQ`, `LAX`, `FDH`, `MXL` |
-| `outputs/data_quality_log.csv` | Automated data cleaning & validation log |
-| `outputs/imputation_validation.csv` | Holdout validation of seasonal imputation accuracy |
-| `outputs/run_summary.json` | Machine-readable provenance and execution audit |
+| Model | Family | WAPE | sMAPE | RMSE | $R^2$ | Ljung-Box $Q$ | Leakage |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `sarima` | Statistical | **0.83%** | **0.85%** | **5.37** | **0.9968** | **10.97** (Pass) | `0.0` |
+| `ensemble` | Ensemble | 1.29% | 1.30% | 8.59 | 0.9917 | 34.00 | `0.0` |
+| `holt_winters` | Exponential | 1.92% | 1.91% | 12.96 | 0.9812 | 41.49 | `0.0` |
+| `ar12` | Statistical | 2.44% | 2.48% | 15.05 | 0.9747 | 81.19 | `0.0` |
+| `arma66` | Statistical | 2.45% | 2.48% | 14.94 | 0.9750 | 89.58 | `0.0` |
+| `rf_ml` | Machine Learning | 4.23% | 4.44% | 29.10 | 0.9053 | 86.49 | `0.0` |
+| `snaive` | Baseline | 4.87% | 4.96% | 30.79 | 0.8939 | 79.52 | `0.0` |
+| `arima212` | Statistical | 6.64% | 6.37% | 46.75 | 0.7556 | 37.29 | `0.0` |
+| `lstm` | Deep Learning | 13.02% | 13.66% | 78.97 | 0.3025 | 53.13 | `0.0` |
