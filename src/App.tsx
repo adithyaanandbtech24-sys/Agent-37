@@ -222,7 +222,10 @@ export const App: React.FC = () => {
             zIndex: 10
           }}
         >
-          <ChatbotInterface onBackToStory={() => setViewMode('story')} />
+          <ChatbotInterface
+            onBackToStory={() => setViewMode('story')}
+            onOpenTsaf={() => setViewMode('tsaf')}
+          />
         </div>
       )}
 

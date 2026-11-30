@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, FileCode2 } from 'lucide-react';
 import { TsafForecastPanel } from './TsafForecastPanel';
 import { TSAF_DATASETS, TsafDatasetId } from '../services/tsafEngine';
 
@@ -19,14 +19,14 @@ export const TsafWorkbench: React.FC<TsafWorkbenchProps> = ({
         minHeight: '100vh',
         background: '#FAFBFD',
         paddingTop: 74,
-        paddingBottom: 40,
+        paddingBottom: 48,
         paddingLeft: 24,
         paddingRight: 24,
         boxSizing: 'border-box'
       }}
     >
-      <div style={{ maxWidth: 1080, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* Minimal Header */}
+      <div style={{ maxWidth: 1060, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {/* Clean Header */}
         <div
           style={{
             display: 'flex',
@@ -40,17 +40,17 @@ export const TsafWorkbench: React.FC<TsafWorkbenchProps> = ({
             <h1
               style={{
                 fontFamily: "'Funnel Display', sans-serif",
-                fontSize: '22px',
+                fontSize: '23px',
                 fontWeight: 700,
                 color: '#07122B',
                 margin: 0,
                 letterSpacing: '-0.02em'
               }}
             >
-              Procurement Time Series Analysis &amp; Forecasting
+              Procurement TSAF · Why SARIMA Wins
             </h1>
-            <p style={{ fontSize: '12.5px', color: '#64748B', margin: '3px 0 0' }}>
-              Preprocessing · Decomposition · ARIMA / SARIMA / Holt-Winters / ML Comparison · Future Forecast
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0' }}>
+              240 Monthly Observations (2007–2026) · 4-Fold Rolling CV · 0.0 Data Leakage
             </p>
           </div>
 
@@ -60,7 +60,7 @@ export const TsafWorkbench: React.FC<TsafWorkbenchProps> = ({
               onChange={(e) => setDatasetId(e.target.value as TsafDatasetId)}
               aria-label="Select Procurement Dataset"
               style={{
-                padding: '7px 10px',
+                padding: '8px 11px',
                 borderRadius: 8,
                 border: '1px solid rgba(7, 18, 43, 0.14)',
                 background: '#FFFFFF',
@@ -82,7 +82,7 @@ export const TsafWorkbench: React.FC<TsafWorkbenchProps> = ({
               onClick={onLaunchProcurementTerminal}
               className="btn-primary"
               style={{
-                padding: '7px 14px',
+                padding: '8px 14px',
                 fontSize: '12px',
                 fontWeight: 600,
                 display: 'inline-flex',
@@ -91,62 +91,73 @@ export const TsafWorkbench: React.FC<TsafWorkbenchProps> = ({
                 cursor: 'pointer'
               }}
             >
-              Procurement Terminal
+              Run Procurement Workflow (Live TSAF Pop-Ups)
               <ArrowRight size={13} />
             </button>
           </div>
         </div>
 
-        {/* Plain-English Procurement ↔ TSAF Bridge */}
+        {/* What Our .ipynb Notebooks Do (Zero Clutter 2-Card Explainer) */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: 10
+            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gap: 12
           }}
         >
-          {[
-            {
-              step: '1 · Historical Telemetry',
-              tsaf: 'Decomposition & Stationarity',
-              why: 'Separates freight inflation from Q3/Q4 factory rushes & shocks (2008 GFC, 2020 COVID, 2024 Red Sea).'
-            },
-            {
-              step: '2 · Choosing 1 Model',
-              tsaf: 'SARIMA (0.83% WAPE)',
-              why: 'Beats ARIMA & LSTM because only SARIMA models the 12-month factory cycle cleanly.'
-            },
-            {
-              step: '3 · Risk & Buffering',
-              tsaf: '80% & 95% Intervals',
-              why: 'Sets safety-stock buffers and locks e-AWB air-cargo contracts before spot rates spike.'
-            },
-            {
-              step: '4 · Supplier Execution',
-              tsaf: 'Top-Down Hub Split',
-              why: 'Allocates macro demand to Shenzhen, Taichung, Torrance, Lake Constance & Mexicali POs.'
-            }
-          ].map((c) => (
-            <div
-              key={c.step}
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(7, 18, 43, 0.08)',
-                borderRadius: 10,
-                padding: '10px 12px'
-              }}
-            >
-              <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#309EFE', fontFamily: "'Roboto Mono', monospace" }}>
-                {c.step} → {c.tsaf}
-              </div>
-              <div style={{ fontSize: '11.5px', color: '#475569', marginTop: 4, lineHeight: 1.4 }}>
-                {c.why}
-              </div>
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid rgba(7, 18, 43, 0.09)',
+              borderRadius: 12,
+              padding: '14px 16px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Roboto Mono', monospace", fontSize: '11.5px', fontWeight: 700, color: '#309EFE' }}>
+                <FileCode2 size={14} />
+                01_All_Models_Benchmark.ipynb
+              </span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#64748B', background: '#F1F5F9', padding: '2px 8px', borderRadius: 4 }}>
+                Model Selection
+              </span>
             </div>
-          ))}
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#07122B', marginBottom: 4 }}>
+              Benchmarks All 9 Models Side-by-Side
+            </div>
+            <p style={{ fontSize: '12px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+              Tests Statistical, Exponential, ML (Random Forest), Deep Learning (LSTM), and Ensemble models on 4 chronological folds (`0.0` leakage) to prove why <strong>SARIMA</strong> is selected.
+            </p>
+          </div>
+
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid rgba(36, 171, 92, 0.32)',
+              borderRadius: 12,
+              padding: '14px 16px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Roboto Mono', monospace", fontSize: '11.5px', fontWeight: 700, color: '#24AB5C' }}>
+                <BookOpen size={14} />
+                02_Chosen_Model_SARIMA_Final.ipynb
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '10.5px', fontWeight: 700, color: '#24AB5C', background: 'rgba(36,171,92,0.1)', padding: '2px 8px', borderRadius: 4 }}>
+                <CheckCircle2 size={11} />
+                Final Production
+              </span>
+            </div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#07122B', marginBottom: 4 }}>
+              End-to-End Pipeline Using Only SARIMA(1,1,1)(1,1,1)₁₂
+            </div>
+            <p style={{ fontSize: '12px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+              Runs Ingestion &rarr; Box-Cox (&lambda;=0.148) &rarr; ADF (p=0.0003) &rarr; SARIMA (0.83% WAPE) &rarr; 90-Day Forecast (80/95% PIs) &rarr; 5-Hub PO Allocation. (Modular steps in <code>notebooks/00–04</code>.)
+            </p>
+          </div>
         </div>
 
-        {/* Clean 4-Step TSAF Panel */}
+        {/* Clean 3-Tab Graphical TSAF Explorer */}
         <TsafForecastPanel corridor="SZX → SFO" datasetId={datasetId} />
       </div>
     </div>

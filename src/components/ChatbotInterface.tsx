@@ -29,10 +29,12 @@ import { VendorTextingWidget } from './VendorTextingWidget';
 import { DockAndInventoryTracking } from './DockAndInventoryTracking';
 import { ProcurementGovernanceChain } from './ProcurementGovernanceChain';
 import { DockQualityInspection } from './DockQualityInspection';
+import { TsafStepPopup, ProcurementWorkflowStep } from './TsafStepPopup';
 import { parseRequisitionWithGemini, chatWithDocket, defaultLocations, validateRequisitionDeterministically } from '../services/geminiService';
 
 interface ChatbotInterfaceProps {
   onBackToStory?: () => void;
+  onOpenTsaf?: () => void;
 }
 
 export interface ChatStreamMessage {
@@ -43,7 +45,7 @@ export interface ChatStreamMessage {
   actionTaken?: string;
 }
 
-export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStory }) => {
+export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onOpenTsaf }) => {
   const [inputText, setInputText] = useState('');
   const [hasStarted, setHasStarted] = useState(false);
   const [isAiScanning, setIsAiScanning] = useState(false);
@@ -60,6 +62,13 @@ export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStor
 
   // Workflow Progression State (Simple 4-Step Pipeline: Spec -> Sourcing -> Flight -> Dock)
   const [activeStep, setActiveStep] = useState<'spec' | 'sourcing' | 'shipping' | 'dock'>('sourcing');
+  const [tsafPopupStep, setTsafPopupStep] = useState<ProcurementWorkflowStep | null>(null);
+
+  useEffect(() => {
+    if (hasStarted) {
+      setTsafPopupStep(activeStep);
+    }
+  }, [hasStarted, activeStep]);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [step2Scanned, setStep2Scanned] = useState(false);
   const [selectedTopIdx, setSelectedTopIdx] = useState(0);
@@ -1569,6 +1578,13 @@ export const ChatbotInterface: React.FC<ChatbotInterfaceProps> = ({ onBackToStor
           ]);
           scrollToBottom();
         }}
+      />
+
+      {/* ================= TSAF CONCEPT EXPLAINER POP-UP ================= */}
+      <TsafStepPopup
+        step={tsafPopupStep}
+        onClose={() => setTsafPopupStep(null)}
+        onOpenTsafPage={onOpenTsaf}
       />
     </div>
   );
